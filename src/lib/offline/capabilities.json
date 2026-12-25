@@ -1,0 +1,51 @@
+{
+  "manifestVersion": 6,
+  "shellRoutes": [
+    "/",
+    "/kaspar",
+    "/janne",
+    "/test",
+    "/history",
+    "/history/offline",
+    "/offline",
+    "/tulemus",
+    "/opi/ring-ja-ringjoon",
+    "/opi/kellaaeg",
+    "/opi/mootuhikud-pikkused",
+    "/opi/loodusopetus",
+    "/kaspar/inglise-keel",
+    "/kaspar/inglise-keel/sprint",
+    "/kaspar/lugemine",
+    "/janne/lugemine/pilt-ja-sona",
+    "/janne/lugemine/esimene-haalik",
+    "/kaspar/nuputamine",
+    "/janne/nuputamine",
+    "/kaspar/loodusopetus",
+    "/kaspar/loodusopetus/test",
+    "/kaspar/kordamine",
+    "/janne/kordamine",
+    "/kaspar/paarid",
+    "/janne/paarid",
+    "/kaspar/tunniplaan",
+    "/janne/tunniplaan",
+    "/tunniplaan",
+    "/uuendused"
+  ],
+  "publicAssets": [
+    "/manifest.webmanifest",
+    "/web-app-manifest-192x192.png",
+    "/web-app-manifest-512x512.png"
+  ],
+  "runners": [
+    { "id": "shared.math", "runnerId": "math", "runnerVersion": "math-v1", "generatorVersion": "math-2026-12", "rotationVersion": 1, "learners": ["kaspar", "janne"], "route": "/test", "offlineStart": true },
+    { "id": "kaspar.english.sprint", "runnerId": "kaspar-english-sprint", "runnerVersion": "english-sprint-v1", "generatorVersion": "2026-07-1", "rotationVersion": 1, "learners": ["kaspar"], "route": "/kaspar/inglise-keel/sprint", "offlineStart": true },
+    { "id": "kaspar.reading.loe-ja-vasta", "runnerId": "kaspar-reading", "runnerVersion": "kaspar-reading-v1", "generatorVersion": "2026-07-1", "rotationVersion": 1, "learners": ["kaspar"], "route": "/kaspar/lugemine", "offlineStart": true },
+    { "id": "janne.reading.pilt-ja-sona", "runnerId": "janne-picture-word", "runnerVersion": "picture-word-v1", "generatorVersion": "2026-07-1", "rotationVersion": 1, "learners": ["janne"], "route": "/janne/lugemine/pilt-ja-sona", "offlineStart": true },
+    { "id": "janne.reading.esimene-haalik", "runnerId": "janne-first-sound", "runnerVersion": "first-sound-v1", "generatorVersion": "2026-07-1", "rotationVersion": 1, "learners": ["janne"], "route": "/janne/lugemine/esimene-haalik", "offlineStart": true },
+    { "id": "kaspar.logic.nuputamine", "runnerId": "kaspar-logic", "runnerVersion": "logic-v1", "generatorVersion": "logic-2026-12c", "rotationVersion": 1, "learners": ["kaspar"], "route": "/kaspar/nuputamine", "offlineStart": true },
+    { "id": "janne.logic.nuputamine", "runnerId": "janne-logic", "runnerVersion": "logic-v1", "generatorVersion": "logic-2026-12c", "rotationVersion": 1, "learners": ["janne"], "route": "/janne/nuputamine", "offlineStart": true },
+    { "id": "kaspar.science.loodusopetus", "runnerId": "kaspar-science", "runnerVersion": "science-v1", "generatorVersion": "2026-07-1", "rotationVersion": 1, "learners": ["kaspar"], "route": "/kaspar/loodusopetus/test", "offlineStart": true },
+    { "id": "kaspar.english.vocabulary", "runnerId": "kaspar-english-vocabulary", "runnerVersion": "english-vocabulary-v1", "generatorVersion": "english-vocabulary-2026-10", "rotationVersion": 1, "learners": ["kaspar"], "route": "/kaspar/inglise-keel", "offlineStart": false },
+    { "id": "remediation", "runnerId": "remediation", "runnerVersion": "remediation-v1", "generatorVersion": "2026-07-1", "rotationVersion": 1, "learners": ["kaspar", "janne"], "route": "/kaspar/kordamine", "alternateRoutes": ["/janne/kordamine"], "offlineStart": false }
+  ]
+}

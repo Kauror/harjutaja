@@ -1,0 +1,23 @@
+import { NextResponse } from 'next/server';
+import { getDb } from '@/lib/server/lazyDb';
+
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
+function safeParseQuestions(raw: unknown) {
+  if (typeof raw !== 'string') return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
+  const db = await getDb();
+  const { id } = await params;
+  const row = db.prepare('SELECT * FROM attempts WHERE id = ? AND deletedAt IS NULL').get(id) as { [key: string]: unknown } | undefined;
+  if (!row) return NextResponse.json({ message: 'Ei leitud' }, { status: 404 });
+  return NextResponse.json({ ...row, questions: safeParseQuestions(row.questions) });
+}

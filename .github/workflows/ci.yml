@@ -1,0 +1,370 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A new push to a pull request makes the run for the previous push pointless.
+# Runs on main are never cancelled, so every main commit keeps its evidence.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Next.js sends anonymous usage telemetry from `next build` / `next dev` unless
+# told not to; nothing in CI should phone home.
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+
+# Every job has a time limit, a few times its normal length. Without one a stuck
+# job runs until GitHub's own limit of six hours.
+jobs:
+  security:
+    name: Production dependency, secret and configuration gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The repository is public: no tracked file may name the family's school,
+      # classes, the children and the like. The hashed deny-list is the
+      # PRIVACY_DENYLIST_SHA256 secret; the optional PRIVACY_DENYLIST secret
+      # (comma separated plain values) adds to it.
+      - name: Fail on deny-listed private identifiers in tracked files
+        run: npm run privacy:scan
+        env:
+          PRIVACY_DENYLIST_SHA256: ${{ secrets.PRIVACY_DENYLIST_SHA256 }}
+          PRIVACY_DENYLIST: ${{ secrets.PRIVACY_DENYLIST }}
+      - name: Fail on moderate or worse production dependency vulnerabilities
+        run: npm audit --omit=dev --audit-level=moderate
+      - name: Fail on detected secrets or high/critical deployment misconfiguration
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: secret,misconfig
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+
+  unit:
+    name: Lint, typecheck, unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The release-notes test reads the date of the newest non-merge commit.
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  # The browser jobs run inside Playwright's own image, whose tag has to match
+  # the installed @playwright/test, so it is read from the lockfile.
+  playwright-version:
+    name: Read the Playwright version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: read
+        run: echo "version=$(jq -er '.packages["node_modules/@playwright/test"].version' package-lock.json)" >> "$GITHUB_OUTPUT"
+
+  # The suite runs with one worker against one shared database, so it cannot
+  # be parallelised inside a runner. It is split across runners instead: each
+  # browser on its own machine, each cut into shards. Every runner starts its
+  # own dev server and its own empty database, exactly as the single job did.
+  # Playwright shards by test count, not duration, so the one long test --
+  # the @real-units smoke over every ready unit of the real course, which
+  # grows with each unit -- gets the last runner of its own; the others split
+  # everything else (the demo walkthrough included) between them. WebKit runs
+  # the same tests about twice as slowly as Chromium, so it gets three runners
+  # for the rest where Chromium gets two: with two each, the WebKit runners took
+  # about twice as long as Chromium's (audit 4.12 #34).
+  # Every job is pinned to ubuntu-24.04, not ubuntu-latest: when GitHub moved
+  # ubuntu-latest to 26.04 (Nov 2026), Playwright's WebKit build stopped launching
+  # (libicudata.so.74 missing) and every WebKit shard failed on unchanged code.
+  # Move to a newer image deliberately, together with a Playwright upgrade.
+  # The browser and its system libraries come ready in Playwright's image. They
+  # used to be installed with apt on every run: 221 MB per WebKit job from
+  # Ubuntu's mirror, which some days served 34 kB/s, so that one step took from
+  # 10 minutes to 1 h 50 min and the checks looked stuck (Dec 2026).
+  e2e:
+    name: Browser E2E (${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.runners }})
+    needs: playwright-version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
+      # Chromium needs more shared memory than a container's 64 MB default.
+      options: --ipc=host --init
+    strategy:
+      fail-fast: false
+      matrix:
+        # `runners` per browser: the last one is the @real-units runner, the
+        # ones before it shard the rest.
+        include:
+          - { project: chromium, shard: 1, runners: 3 }
+          - { project: chromium, shard: 2, runners: 3 }
+          - { project: chromium, shard: 3, runners: 3 }
+          - { project: webkit, shard: 1, runners: 4 }
+          - { project: webkit, shard: 2, runners: 4 }
+          - { project: webkit, shard: 3, runners: 4 }
+          - { project: webkit, shard: 4, runners: 4 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # As in the Dockerfile: better-sqlite3 ships its binary ready built, but npm
+      # would still try to compile it, and this image has no Python or compiler.
+      - run: npm ci --ignore-scripts
+      # A test that passes only on its retry is reported as a warning annotation
+      # and in this job's summary (e2e/flaky-reporter.ts), not hidden by the
+      # green result.
+      - name: Run the browser tests
+        env:
+          E2E_SHARD_LABEL: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.runners }}
+        run: |
+          if [ "${{ matrix.shard }}" = "${{ matrix.runners }}" ]; then
+            npm run test:e2e -- --project=${{ matrix.project }} --grep @real-units
+          else
+            npm run test:e2e -- --project=${{ matrix.project }} --grep-invert @real-units --shard=${{ matrix.shard }}/$(( ${{ matrix.runners }} - 1 ))
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-${{ matrix.project }}-${{ matrix.shard }}
+          path: playwright-report/
+          retention-days: 7
+
+  e2e-prod:
+    name: Production-build service worker E2E
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Read the Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Restore the browser
+        id: browser-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+      - if: steps.browser-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
+      # Builds the production app + generated service worker and exercises SW
+      # install / offline reload in a real Chromium (RTM2-H06).
+      - run: PW_TEST_PORT=3100 CI=1 npm run test:e2e:prod
+      - name: Build and test must not alter tracked or unignored files
+        run: |
+          git diff --exit-code
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-prod
+          path: playwright-report/
+          retention-days: 7
+
+  docker-release-gate:
+    name: Build and boot via docker compose (production path)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Confirm the checked-out release candidate SHA
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # RTM3-H03: the compose service declares `.env` as a required env_file, so
+      # `.env` MUST exist before the FIRST compose command (build included) or
+      # compose aborts on a clean checkout. Generate it here with the app's own
+      # hasher on the runner — not inside the image via `docker compose run`, which
+      # would itself need `.env` first (the chicken-and-egg the gate used to hit).
+      - name: Generate a production .env before any compose command
+        run: |
+          SECRET=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))")
+          # The exact documented operator command (RTM4-C02): it now hashes the PIN
+          # rather than the literal '--'.
+          PIN_HASH=$(npm run --silent auth:hash -- 1234 | tr -d '\r')
+          PARENT_HASH=$(npm run --silent auth:hash -- parent-password-for-ci | tr -d '\r')
+          # The hash contains '$'; it MUST be single-quoted so compose does not
+          # interpolate it (this is the exact failure RTM2-C01 guards against).
+          {
+            echo "APP_ACCESS_PIN_HASH='$PIN_HASH'"
+            echo "PARENT_PASSWORD_HASH='$PARENT_HASH'"
+            echo "APP_SESSION_SECRET_CURRENT='$SECRET'"
+            echo "APP_ORIGIN=https://ci.example.com"
+            echo "CLOUDFLARE_TUNNEL_TOKEN=ci-config-only-token"
+            echo "APP_DATA_DIR=./data"
+          } > .env
+      - name: Build the production image via compose
+        # .git is excluded from the build context, so the calendar version is
+        # computed on the runner and handed to the image as a build arg.
+        run: ALLOW_STAND_IN_NAMES=1 APP_VERSION=$(npm run --silent version:print) docker compose build
+      # The vulnerability database download is rate limited (429 Too Many
+      # Requests from mirror.gcr.io turned whole runs red, audit 4.12). Trivy
+      # tries the listed repositories in order, so GitHub's own registry is the
+      # fallback; if the scan still fails, it runs once more after a pause. A
+      # real finding fails both attempts, so the gate is not weakened.
+      - name: Fail on fixable high/critical production image vulnerabilities
+        id: image-scan
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_DB_REPOSITORY: mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2
+        with:
+          image-ref: pikkuste-harjutaja:local
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Pause before the second scan attempt
+        if: steps.image-scan.outcome == 'failure'
+        run: sleep 60
+      - name: Fail on fixable high/critical production image vulnerabilities (second attempt)
+        if: steps.image-scan.outcome == 'failure'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db:2,mirror.gcr.io/aquasec/trivy-db:2
+        with:
+          image-ref: pikkuste-harjutaja:local
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: docker compose config must keep the hash byte-for-byte intact
+        run: |
+          docker compose config
+          # `docker compose config` prints a literal '$' as '$$', so that its own
+          # output stays a valid compose file when fed back in. Both hashes are
+          # made of '$'-separated fields, so the printed form never equalled the
+          # .env form and this check could not pass as written -- it has failed
+          # identically on every run that reached it. Undo the doubling before
+          # comparing.
+          #
+          # This does not soften the guard. What it watches for is compose
+          # expanding $v / $N / $p as variables, which deletes the '$' and the
+          # name after it; that damage does not come back when '$$' is undoubled,
+          # so a genuinely mangled hash still fails here.
+          resolved_env() {
+            docker compose config --format json \
+              | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const c=JSON.parse(s);process.stdout.write(c.services.app.environment['$1']||'')})" \
+              | sed 's/\$\$/$/g'
+          }
+          RESOLVED=$(resolved_env APP_ACCESS_PIN_HASH)
+          EXPECTED=$(grep -oP "(?<=APP_ACCESS_PIN_HASH=').*(?=')" .env)
+          RESOLVED_PARENT=$(resolved_env PARENT_PASSWORD_HASH)
+          EXPECTED_PARENT=$(grep -oP "(?<=PARENT_PASSWORD_HASH=').*(?=')" .env)
+          echo "resolved: $RESOLVED"
+          echo "expected: $EXPECTED"
+          test "$RESOLVED" = "$EXPECTED" || { echo "PIN hash was mangled by compose interpolation"; exit 1; }
+          test "$RESOLVED_PARENT" = "$EXPECTED_PARENT" || { echo "Parent hash was mangled by compose interpolation"; exit 1; }
+          docker compose --profile tunnel config >/dev/null
+      - name: The mounted data directory must be writable by the image's user
+        run: |
+          # The image creates /data owned by `node` and drops to that user, but
+          # the bind mount lays a host directory over the top of it, and a host
+          # directory the daemon invents belongs to root -- so the runtime user
+          # cannot open the database and the container dies with "unable to open
+          # database file". An operator making a real data directory gives it the
+          # right owner; CI has to say so itself.
+          #
+          # Mode rather than ownership because two different users need this
+          # directory: the container writes the database as uid 1000, and the
+          # audit step later reads it back from the host as the runner. It lives
+          # for the length of one job on a throwaway machine.
+          mkdir -p data
+          chmod 777 data
+          ls -ld data
+      - name: Start via compose (verified startup must pass)
+        run: docker compose up -d
+      - name: Wait for the container to report healthy
+        run: |
+          for i in $(seq 1 40); do
+            STATUS=$(docker inspect --format '{{ .State.Health.Status }}' pikkuste-harjutaja 2>/dev/null || echo starting)
+            echo "health: $STATUS"
+            [ "$STATUS" = "healthy" ] && exit 0
+            [ "$STATUS" = "unhealthy" ] && break
+            sleep 3
+          done
+          echo "Container did not become healthy"; docker compose logs; exit 1
+      - name: Verified-startup log must confirm database verification
+        run: docker compose logs 2>&1 | grep -q "Database startup verification passed"
+      - name: Application must have no published host port
+        run: |
+          BINDINGS=$(docker inspect --format '{{json .HostConfig.PortBindings}}' pikkuste-harjutaja)
+          echo "PortBindings: $BINDINGS"
+          # "Nothing is published" reaches us as either null or {} depending on
+          # which side built the map, and this asserted the literal text "null".
+          # Count the entries instead, which says what the step actually means
+          # and reads both spellings the same way. A real published port still
+          # fails, and now prints itself on the way out.
+          COUNT=$(node -e "const v=JSON.parse(process.argv[1]||'null');process.stdout.write(String(v?Object.keys(v).length:0))" "$BINDINGS")
+          echo "published host ports: $COUNT"
+          test "$COUNT" = "0" || { echo "the app must not publish a host port; traffic belongs on the edge network only"; exit 1; }
+      - name: Tunnel-style probe reaches the app only over the named network
+        # The probe runs the app image's own node, so no second Node pin has to
+        # follow the Dockerfile's.
+        run: docker run --rm --network pikkuste-harjutaja-edge --entrypoint node pikkuste-harjutaja:local -e "fetch('http://pikkuste-harjutaja:3000/api/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      - name: Mounted data survives container replacement
+        run: |
+          docker compose exec -T app node -e "require('fs').writeFileSync('/data/container-replacement-probe','persisted')"
+          docker compose up -d --force-recreate app
+          for i in $(seq 1 40); do
+            [ "$(docker inspect --format '{{ .State.Health.Status }}' pikkuste-harjutaja 2>/dev/null || true)" = "healthy" ] && break
+            sleep 3
+          done
+          test "$(docker inspect --format '{{ .State.Health.Status }}' pikkuste-harjutaja)" = "healthy"
+          docker compose exec -T app node -e "process.exit(require('fs').readFileSync('/data/container-replacement-probe','utf8')==='persisted'?0:1)"
+      - name: WAL-safe database audit passes on the running safe CI database
+        run: npm run audit:v2 -- ./data/maths-game.sqlite | tee database-audit.txt
+      - name: Record exact release candidate and image identifiers
+        run: |
+          echo "release_sha=$(git rev-parse HEAD)" > release-evidence.txt
+          echo "image_id=$(docker image inspect --format '{{.Id}}' pikkuste-harjutaja:local)" >> release-evidence.txt
+          echo "image_size_bytes=$(docker image inspect --format '{{.Size}}' pikkuste-harjutaja:local)" >> release-evidence.txt
+          echo "image_layers=$(docker image inspect --format '{{len .RootFS.Layers}}' pikkuste-harjutaja:local)" >> release-evidence.txt
+          cat release-evidence.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-candidate-evidence
+          path: |
+            database-audit.txt
+            release-evidence.txt
+          retention-days: 30
+      - name: Graceful stop completes within the timeout
+        run: |
+          START=$(date +%s)
+          docker compose stop -t 20 app
+          ELAPSED=$(($(date +%s)-START))
+          test "$ELAPSED" -lt 25
+          test "$(docker inspect --format '{{.State.ExitCode}}' pikkuste-harjutaja)" = "0"
+      - name: Tear down
+        if: always()
+        run: docker compose down -v || true

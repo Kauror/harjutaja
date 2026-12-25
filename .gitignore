@@ -1,0 +1,29 @@
+node_modules
+.next
+out
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.codex-server*.log
+tsconfig.tsbuildinfo
+# Written by next dev, next build and next typegen, each a little differently.
+next-env.d.ts
+.env*
+!.env.example
+/data/
+public/sw.js
+/test-results/
+/playwright-report/
+/blob-report/
+/.playwright/
+/e2e-prod/.auth/
+/.e2e-data/
+/.e2e-audit-data/
+# The children's real school timetable is private (see src/lib/schoolTimetable.ts).
+school-timetable.json
+# Which school and classes (src/lib/schoolConfig.ts): private as well.
+school.json
+# The family's real names (scripts/apply-family-names.mjs).
+family-names.json
+# What the privacy scan looks for (scripts/privacyScan.ts).
+scripts/privacy-denylist.sha256

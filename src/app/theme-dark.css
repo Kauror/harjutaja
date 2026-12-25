@@ -1,0 +1,140 @@
+/* Dark mode. Every colour in the app is a token (globals.css), so this file
+   only gives the tokens dark values; it holds next to no rules of its own.
+   ThemeScript puts data-theme on <html> before the first paint, ThemeSwitch
+   changes it.
+
+   Not here on purpose: Punktid (--pk-*), the Korrutusmäng forest (--kmg-*,
+   except its parchment sheets), the Nuputamine door (--ngl-*) and "Minu aasta"
+   (--yr-*) are dark in both modes; textbook diagrams (--tb-dia-*, --tb-u12-*)
+   keep their real-world colours on a light panel.
+
+   \`screen\` only: a page printed in dark mode still comes out as ink on paper. */
+@media screen{
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --c-amber-50:#2d2713; --c-amber-100:#332d18; --c-amber-200:#3c3621; --c-amber-300:#48412b; --c-amber-700:#ef9d70;
+    --c-amber-800:#fca67e; --c-blue-50:#202c3c; --c-blue-100:#31425c; --c-blue-200:#274263; --c-blue-300:#6696cb;
+    --c-blue-600:#8db4fe; --c-blue-700:#9cbcfc; --c-blue-800:#abc4fc; --c-blue-900:#b3cbfe; --c-emerald-50:#182f25;
+    --c-gray-100:#252c3d; --c-gray-200:#2e3547; --c-gray-300:#3b4356; --c-gray-400:#8e929c; --c-gray-500:#acb4c3;
+    --c-gray-600:#b7c3d3; --c-gray-700:#c0cce0; --c-gray-900:#e5ecfa; --c-green-50:#1a2e22; --c-green-100:#153523;
+    --c-green-200:#084125; --c-green-300:#2f7d4c; --c-green-600:#73be82; --c-green-700:#7fcc90; --c-green-800:#8bd69e;
+    --c-indigo-50:#272c3f; --c-indigo-100:#2e3449; --c-indigo-800:#bbc4fd; --c-orange-50:#332716;
+    --c-orange-100:#3a2d1a; --c-orange-200:#483927; --c-orange-300:#68431a; --c-orange-700:#f2997d;
+    --c-orange-800:#ffa489; --c-orange-900:#fdb29b; --c-pink-50:#372430; --c-pink-100:#3d2a35; --c-pink-200:#552d46;
+    --c-pink-700:#f597af; --c-red-50:#3b2425; --c-red-100:#442c2d; --c-red-200:#5f3032; --c-red-700:#fb9d91;
+    --c-red-800:#fea89e; --c-red-900:#fdb2ab; --c-rose-50:#3b2527; --c-rose-100:#422b2d; --c-rose-300:#a9525e;
+    --c-rose-700:#f99a9e; --c-rose-800:#ffa3ac; --c-sky-100:#1f333f; --c-slate-50:#212839; --c-slate-100:#242b3d;
+    --c-slate-200:#2a3647; --c-slate-300:#374556; --c-slate-400:#8593a8; --c-slate-500:#a3b5ce; --c-slate-600:#b3c3da;
+    --c-slate-700:#bccde6; --c-slate-800:#dbe3f0; --c-teal-100:#003931; --c-teal-200:#00453b; --c-violet-50:#2c283b;
+    --c-violet-100:#332e42; --c-violet-200:#3f375c; --c-violet-700:#beaffc; --c-violet-800:#c5b8fe;
+    --c-yellow-50:#2b2814; --c-yellow-100:#2e2c16; --c-yellow-700:#e5a45f; --c-yellow-800:#eeaf77;
+    --c-yellow-900:#f2b78b; --c-white:#1d2435; --c-0b1b45:#e1e8f6; --c-1d2a52:#dae0ee; --c-2e7d32:#89cb88;
+    --c-33416f:#b6c8fd; --c-3b62b5:#96b9fc; --c-3f4c80:#afc1fd; --c-4b5f99:#a1b9fa; --c-5a6595:#a8b5ea;
+    --c-6b5a32:#cfbc91; --c-92741a:#cdad5b; --c-93b4e6:#7494c4; --c-99a8ff:#7f8bd8; --c-9a6a3a:#daa675;
+    --c-b6c2d9:#8793a8; --c-c2682f:#e69568; --c-c62828:#f6988e; --c-c7d7fe:#324064; --c-c8d1ff:#3a406b;
+    --c-cdd6ff:#8890b6; --c-cdd9ef:#364155; --c-ced7ff:#363d62; --c-dbe3ff:#30364f; --c-dfe8f6:#34425a;
+    --c-e2e8f7:#2d3447; --c-e2e8ff:#2e3347; --c-e2eafc:#2b3345; --c-e7ecff:#2c3043; --c-e9eeff:#2a2f42;
+    --c-eef0f3:#282f41; --c-eef2f7:#262d3f; --c-eef2fb:#262d3f; --c-eef5ff:#212d3d; --c-f0f1f3:#272e40;
+    --c-f1f5ff:#242b3d; --c-f6f7f9:#0f1524; --c-f8fbff:#202738; --c-fef0c7:#352e19; --c-fff5f5:#22293b;
+    --c-fff7f7:#21283a; --c-fff7fb:#212839; --c-fffdf5:#1f2537; --c-indigo-300:#5b68a8; --c-green-500:#1f9d4d;
+    --c-fill-green-600:#15803d; --c-blue-500:#3a75ea; --c-pink-500:#d23b86; --c-pink-600:#be2468;
+    --c-on-fill-soft:#e2e6ef; --c-fill-0b1b45:#34436e; --c-fill-gray-900:#4a5c94; --c-faint:#8593a8;
+    --learner-kaspar:#9cbcfc; --learner-kaspar-soft:#283547; --learner-kaspar-soft-2:#274263; --learner-janne:#f597af;
+    --learner-janne-soft:#3d2a35; --learner-janne-soft-2:#552d46; --learner-janne-fill:#be185d;
+    --leaderboard-track:#343d57; --leaderboard-empty:#4a5670;
+    --team-goal-bg:#2c283b; --team-goal-border:#3f375c; --team-goal-ink:#cdc1fd;
+    --team-goal-holiday-bg:linear-gradient(135deg,#112d2f,#202c3c 55%,#2c283b); --team-goal-holiday-border:#004146;
+    --team-goal-done-bg:#1a2e22; --team-goal-done-border:#1c4f31; --team-goal-done-ink:#8bd69e;
+    --marker-bg:#153523; --marker-border:#1c4f31; --marker-ink:#7fcc90;
+    --inner-bg:#21283a;
+    --identity-action-store-bg:#202c3c; --identity-action-history-bg:#23293b; --identity-action-timetable-bg:#1a2e22;
+    --identity-action-album-bg:#332d18; --identity-divider:rgba(148,170,220,.16);
+    --pill-stars-bg:#2b2814; --pill-stars-ink:#f2b78b; --pill-streak-bg:#332716; --pill-streak-ink:#fdb29b;
+    --pill-trophy-bg:#2c283b; --pill-trophy-ink:#c5b8fe; --pill-freeze-bg:#202c3c; --pill-freeze-ink:#abc4fc;
+    --achievement-ring-locked:#272e40; --achievement-ink:#e1e8f6; --achievement-ink-done:#ef9d70;
+    --achievement-ink-locked:#a3b5ce; --achievement-ink-locked-2:#8593a8;
+    --daily-check-border:#384864; --daily-reward-bg:#2b2814; --daily-reward-ink:#eeaf77; --daily-progress-bg:#1a2e22;
+    --daily-progress-ink:#7fcc90; --daily-done-bg:#212839; --daily-done-ink:#7fcc90;
+    --daily-done-check-border:#1c4f31; --daily-done-reward-bg:#153523; --daily-pending-border:#48412b;
+    --daily-pending-bg:#2d2713; --daily-pending-ink:#ef9d70; --daily-line:rgba(148,170,220,.14);
+    --celebration-bg:linear-gradient(120deg,#2d2713,#332d18); --celebration-border:#48412b; --celebration-ink:#eeaf77;
+    --celebration-ink-soft:#cdad5b; --celebration-prize-ink:#e5a45f;
+    --km-notice-ink:#e1e8f6; --km-notice-muted:#cfbc91; --km-finale-bg:linear-gradient(180deg,#1f2537,#322c17);
+    --km-finale-border:#3c3621; --km-finale-stars-ink:#e5a45f;
+    --km-lastdays-bg:linear-gradient(180deg,#192c39,#283547); --km-lastdays-border:#33567c; --km-sea:#173250;
+    --km-sphere:#1b3a5c; --km-border:#8fa3b5; --km-land:#3f6b4b; --km-land-ink:#a9d3b0; --km-land-other:#3a4152;
+    --km-land-context:#303748; --km-land-special:#6a5530; --km-land-dim:#2a3040; --km-highlight:#d9b310;
+    --km-highlight-line:#fde68a; --km-correct:#22a355; --km-correct-line:#86efac; --km-wrong:#c2570f;
+    --km-wrong-line:#fdba74; --km-selected:#5663b8; --km-selected-line:#c7d2fe; --km-area:rgba(120,165,255,.22);
+    --km-area-line:rgba(140,180,255,.65); --km-marker:#bfd4ff; --km-pin:#f1f5ff; --km-pin-answer:#ff7b7b;
+    --km-pin-halo:#0b1220; --km-label:#f1f5ff; --km-label-halo:rgba(11,18,32,.88);
+    --history-month-bg:#232c3e; --history-month-border:#324064;
+    --stats-axis:#46546f; --stats-guide:#364259; --stats-tick:#a3b5ce;
+    --vocab-card-back-bg:linear-gradient(180deg,#202738,#212d3d); --vocab-ink:#e1e8f6; --vocab-text:#bccde6;
+    --vocab-text-soft:#b3c3da; --vocab-muted:#a3b5ce; --vocab-line:#283547; --vocab-accent-ink:#b3cbfe;
+    --vocab-link:#9cbcfc; --vocab-chip-muted-bg:#242b3d; --vocab-locked-chip-bg:#272e40; --vocab-disabled-ink:#8593a8;
+    --vocab-known-bg:#153523; --vocab-known-border:#2f7d4c; --vocab-known-ink:#8bd69e; --vocab-unknown-bg:#332716;
+    --vocab-unknown-border:#8a5a1c; --vocab-unknown-ink:#ffa489; --vocab-locked-bg:#212839;
+    --vocab-locked-ink:#a3b5ce; --vocab-passed-bg:#1a2e22; --vocab-error-bg:#3b2425; --vocab-error-ink:#fea89e;
+    --vocab-primary-bg:linear-gradient(180deg,#3a75ea,#2563eb);
+    --ut-half-bg:#2e2c16; --ut-half-border:#403b25; --ut-half-ink:#eeaf77; --ut-scene-bg:#2c283b;
+    --ut-scene-ink:#cdc1fd; --ut-cell-active:#283547;
+    --school-now-soft:#153523; --school-now-ink:#7fcc90; --school-club-soft:#2c283b; --school-club-ink:#c5b8fe;
+    --school-home-soft:#242b3d; --school-home-ink:#b3c3da; --school-muted:#8593a8; --school-bring-bg:#2b2612;
+    --school-bring-border:#3c3621; --school-bag-bg:#2b2814; --school-bag-ink:#f2b78b;
+    --school-line:rgba(148,170,220,.14); --school-today:#3b4f85;
+    --subject-mat:#8db4fe; --subject-mat-soft:#293244; --subject-est:#ea8fab; --subject-est-soft:#3f2b35;
+    --subject-eng:#b8a7f8; --subject-eng-soft:#362e41; --subject-keh:#73be82; --subject-keh-soft:#223528;
+    --subject-kun:#e48e6e; --subject-kun-soft:#3e2c20; --subject-loo:#52c3b5; --subject-loo-soft:#1b3634;
+    --subject-muu:#cc9848; --subject-muu-soft:#362d1a; --subject-dig:#4cbcde; --subject-dig-soft:#1c353c;
+    --subject-teh:#a7b3ff; --subject-teh-soft:#333245; --subject-ini:#bec2cc; --subject-ini-soft:#2a3143;
+    --subject-kla:#a3b5ce; --subject-kla-soft:#272e40; --subject-koo:#d295d9; --subject-koo-soft:#3b2b3d;
+    --tb-ink:#e1e8f6; --tb-text:#bccde6; --tb-muted:#a3b5ce; --tb-line:#283547; --tb-surface:#1d2435;
+    --tb-surface-soft:#21283a; --tb-accent:#8db4fe; --tb-accent-ink:#b3cbfe; --tb-accent-soft:#202c3c;
+    --tb-danger-bg:#3b2425; --tb-danger-ink:#fea89e; --tb-danger-line:#5f3032; --tb-good-bg:#153523;
+    --tb-good-line:#2f7d4c; --tb-good-ink:#8bd69e; --tb-bad-bg:#332716; --tb-bad-line:#8a5a1c; --tb-bad-ink:#ffa489;
+    --tb-locked-bg:#212839; --tb-locked-ink:#a3b5ce; --tb-locked-chip:#272e40; --tb-selected-bg:#333d6b;
+    --tb-selected-ink:#c2c9fd; --tb-term-bg:#2e2c16; --tb-term-ink:#f2b78b; --tb-keyfact-bg:#2b2814;
+    --tb-keyfact-line:#3c3621; --tb-keyfact-ink:#f2b78b; --tb-enrich-bg:#2c283b; --tb-enrich-line:#3f375c;
+    --tb-enrich-ink:#c5b8fe; --tb-resource-bg:#132e29; --tb-resource-line:#00453b; --tb-resource-ink:#8dd2cb;
+    --tb-preview-bg:#332716; --tb-preview-line:#68431a; --tb-preview-ink:#ffa489; --tb-selected-line:#818cf8;
+    --tb-primary-bg:linear-gradient(180deg,#3a75ea,#2563eb);
+    --kmg-stats-track:#272c3f; --kmg-stats-muted:#a3b5ce; --kmg-parchment:#2f2613; --kmg-parchment-edge:#4a412c;
+    --kmg-ink:#d9e8df; --kmg-muted:#adbeb1; --kmg-right:#7fcc90; --kmg-right-soft:#153523; --kmg-wrong:#fb9d91;
+    --kmg-wrong-soft:#442c2d; --kmg-gold-deep:#e3b04b; --kmg-tint:#4a3a12;
+    --album-paper:linear-gradient(180deg,#26241f,#302815); --album-paper-border:#3f3822; --album-ink:#e1c492;
+    --album-muted:#c3ae86; --album-slot-empty:#2f2613; --album-slot-empty-line:#49412b; --album-sticker-bg:#2b2a33;
+    --album-tab-bg:#1d2435; --album-tab-active-bg:#332d18; --album-tab-full-ink:#7fcc90;
+    --album-card-bg:linear-gradient(120deg,#2d2713,#332d18); --album-card-border:#48412b; --album-gift-bg:#3d2a35;
+    --album-gift-line:#6d3e59; --album-gift-ink:#fdacc1; --album-family-paper:linear-gradient(180deg,#212839,#3b262d);
+    --album-family-line:#552d46; --album-golden-bg:linear-gradient(145deg,#6b5410,#4d3a08 55%,#7a5a0c);
+    --segment-on:#445484;
+    --np-parchment:#312915; --np-parchment-edge:#534934; --np-ink:#ede4d7; --np-ink-soft:#cebb98;
+    --np-gold-deep:#ef9d70; --np-gold-soft:#3b321d; --np-cell:#3a3019; --np-cell-line:#5d533d; --np-trace:#3c3621;
+    --np-option:#3d331c; --np-option-line:#5d533d; --np-ok-bg:#153523; --np-ok-line:#2f7d4c; --np-ok-ink:#8bd69e;
+    --np-bad-bg:#422b2d; --np-bad-line:#a9525e; --np-bad-ink:#ffa3ac; --np-box-line:#b08d45; --np-gold-fill:#d98a0a;
+    --np-next-ink:#2a1a04;
+   
+    --page-bg:radial-gradient(circle at top left,rgba(30,52,94,.55),transparent 32%),linear-gradient(180deg,#111726,#0d1220);
+    --page-bg-pink:radial-gradient(circle at top left,rgba(94,34,66,.45),transparent 30%),linear-gradient(180deg,#171524,#0d1220);
+    --page-bg-green:radial-gradient(circle at top left,rgba(20,83,50,.45),transparent 30%),linear-gradient(180deg,#111d1e,#0d1220);
+    --body-bg:#0f1524;
+    --card-border:1px solid rgba(148,170,220,.14); --card-border-colour:rgba(148,170,220,.14);
+    --card-shadow:0 2px 6px rgba(0,0,0,.25),0 14px 34px rgba(0,0,0,.25);
+    --surface-a90:rgba(29,36,53,.90); --surface-a92:rgba(29,36,53,.92); --surface-a94:rgba(29,36,53,.94);
+    --surface-a95:rgba(29,36,53,.95); --surface-a96:rgba(29,36,53,.96); --surface-a97:rgba(29,36,53,.97);
+    --surface-a55:rgba(148,170,220,.1);
+  }
+  /* A field without a background of its own would take the browser's grey. */
+  :where(:root[data-theme="dark"]) :where(input:not([type="checkbox"],[type="radio"],[type="range"]),select,textarea){background-color:var(--inner-bg)}
+  /* Drawings with fixed colours sit on a softened sheet of paper, so every line
+     and label in them stays as readable as in light mode. */
+  :root[data-theme="dark"] :is(.study-svg,.planet-strip-svg,.shape-figure){background:#e8edf6;border-radius:14px}
+  :root[data-theme="dark"] .tb-diagram{filter:brightness(.92)}
+  /* The worksheet preview shows the paper that will be printed. */
+  :root[data-theme="dark"] .ws-sheet{color-scheme:light;--c-white:#ffffff;--c-gray-900:#111827;--c-gray-600:#4b5563;--c-gray-500:#6b7280}
+  :root[data-theme="dark"] .ws-sheet .shape-figure{background:none}
+  /* Next's own 404 page brings black on white with it. */
+  :root[data-theme="dark"] body:has(.next-error-h1){background:#0f1626;color:#e1e8f6}
+  :root[data-theme="dark"] .next-error-h1{border-color:#4b5875!important}
+}

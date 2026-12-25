@@ -1,0 +1,30 @@
+import { attemptLearner } from '@/lib/attemptLearner';
+import { isTodayIso } from '@/lib/history';
+
+export type ClientCompletionAttempt = {
+  createdAt: string;
+  category: string;
+  learner?: string | null;
+  subject?: string | null;
+  topic?: string | null;
+  exerciseId?: string | null;
+};
+
+export function completedTodayFromHistory(
+  attempts: ClientCompletionAttempt[],
+  learner: 'kaspar' | 'janne',
+  exerciseId: string,
+  fallback: { subject: string; topic: string; category?: string }
+) {
+  return attempts.some((attempt) => {
+    if (!isTodayIso(attempt.createdAt) || attemptLearner(attempt) !== learner) return false;
+    if (attempt.exerciseId === exerciseId) return true;
+    if (attempt.subject && attempt.subject !== fallback.subject) return false;
+    // Topic alone does not identify an exercise: Janne's four calculation cards
+    // all sit on topic 'arvutamine' and are told apart only by category. Where a
+    // category is known it decides, so finishing one card cannot tick its
+    // siblings.
+    if (fallback.category) return attempt.category === fallback.category;
+    return attempt.topic === fallback.topic;
+  });
+}

@@ -1,0 +1,67 @@
+{
+  "name": "mata-teisendamine-vahemaad",
+  "version": "0.9.3",
+  "private": true,
+  "engines": {
+    "node": "26.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "node scripts/build-app.mjs",
+    "version:print": "node scripts/app-version.mjs",
+    "start": "tsx scripts/verified-start.ts",
+    "start:next": "next start",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:audit": "node scripts/run-e2e-audit.mjs",
+    "test:e2e:prod": "playwright test --config=playwright.prod.config.ts",
+    "test:e2e:install": "playwright install chromium webkit",
+    "test:content": "vitest run src/lib/contentIntegrity.test.ts src/app/components/offline/OfflineStatusBar.test.ts",
+    "test:audit": "node scripts/run-ui-content-audit.mjs",
+    "db:startup": "tsx scripts/database-startup.ts",
+    "audit:v2": "tsx scripts/audit-v2-population.ts",
+    "reward:v2": "tsx scripts/reward-v2.ts",
+    "leaderboard:rebuild": "tsx scripts/rebuild-leaderboard.ts",
+    "auth:hash": "tsx scripts/hash-secret.ts",
+    "validate:science": "node scripts/validate-loodusopetus.mjs",
+    "content:validate": "tsx scripts/validate-textbook-content.ts",
+    "rewards:approve-held": "tsx scripts/approve-held-rewards.ts",
+    "timetable:sync": "tsx scripts/sync-school-timetable.ts",
+    "privacy:scan": "tsx scripts/privacy-scan.ts"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "idb": "^8.0.4",
+    "next": "16.5.3",
+    "postcss": "8.5.35",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsx": "^4.23.16",
+    "web-push": "^4.0.0"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@playwright/test": "^1.66.1",
+    "@types/d3-geo": "^3.1.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/web-push": "^3.6.4",
+    "d3-geo": "^3.1.2",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "16.5.3",
+    "fake-indexeddb": "^6.2.9",
+    "polygon-clipping": "^0.15.7",
+    "sharp": "0.35.6",
+    "typescript": "^6.0.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "postcss": "8.5.35",
+    "sharp": "0.35.6"
+  }
+}

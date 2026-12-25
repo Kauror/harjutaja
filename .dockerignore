@@ -1,0 +1,19 @@
+.git
+.github
+.next
+node_modules
+data
+# The server keeps its data copies in ./backups (1.4 GB in December 2026). Without
+# this line every build there sends the whole folder into the build cache.
+backups
+*.sqlite
+*.sqlite-*
+npm-debug.log*
+playwright-report
+test-results
+# RTM4-H01: keep runtime secrets out of the build context, the builder cache and
+# `next build`. The image is built without secrets; .env is generated afterwards
+# and supplied to the container at run time via the compose env_file.
+.env
+.env.*
+!.env.example

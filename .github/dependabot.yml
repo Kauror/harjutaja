@@ -1,0 +1,69 @@
+# Weekly dependency updates, grouped so a week brings at most a few PRs.
+# Each PR runs the full CI; nothing merges by itself (the repository has no
+# required checks, so never enable auto-merge for these).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Europe/Tallinn
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+      # Majors come one PR each, so one that cannot install does not block the
+      # rest (PR 148); only Next and its lint rules must move together.
+      next-major:
+        patterns: ["next", "eslint-config-next"]
+        update-types: [major]
+    ignore:
+      # eslint-config-next's typescript-eslint does not accept TypeScript 7 yet;
+      # drop this once it does.
+      - dependency-name: "typescript"
+        update-types: [version-update:semver-major]
+      # The runtime is Node 26 (the image, .nvmrc and engines name it); a Node
+      # major moves together with the Dockerfile image, by hand.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Europe/Tallinn
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # The Node base image (Dockerfile, one literal digest-pinned FROM) and the
+  # cloudflared image (docker-compose.yml). Each PR runs the docker release
+  # gate, which builds the image and scans it, so a new digest that brings a
+  # fixed Alpine package shows up here instead of waiting for a red CI run.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Europe/Tallinn
+    open-pull-requests-limit: 3
+    ignore:
+      # The Node major moves with .nvmrc and package.json engines,
+      # by hand (same rule as @types/node above).
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Europe/Tallinn
+    open-pull-requests-limit: 3

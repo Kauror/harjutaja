@@ -1,0 +1,38 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { readJsonObjectRequest } from '@/lib/server/http/jsonRequest';
+import { publicErrorResponse } from '@/lib/server/http/responses';
+import db from '@/lib/db';
+import { withParent } from '@/lib/server/http/parentGuard';
+import { approveHeldRewardAttempt, declineHeldRewardAttempt, listHeldRewardAttempts } from '@/lib/server/rewards/projection';
+
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
+// Parent review surface for reward-held attempts (RTM2-H03): list attempts that
+// were withheld or flagged needs_review, and approve one so it settles exactly
+// once (approval also refreshes the daily leaderboard), or decline it so it
+// earns nothing and leaves the list.
+export const GET = withParent(async () => {
+  // The exercise's own title, so the parent reads "Korrutamine", not an id.
+  const titles = new Map((db.prepare('SELECT id, title FROM learning_exercises').all() as Array<{ id: string; title: string }>).map((row) => [row.id, row.title]));
+  return NextResponse.json({ held: listHeldRewardAttempts().map((item) => ({ ...item, exerciseTitle: item.exerciseId ? titles.get(item.exerciseId) ?? null : null })) });
+});
+
+export const POST = withParent(async (req: NextRequest) => {
+  try {
+    const jsonBody = await readJsonObjectRequest(req);
+    if (jsonBody instanceof NextResponse) return jsonBody;
+    const body = jsonBody;
+    const attemptId = Number(body.attemptId);
+    if (!Number.isInteger(attemptId)) return NextResponse.json({ message: 'Vale harjutus.' }, { status: 400 });
+    if (body.action === 'decline') {
+      if (!declineHeldRewardAttempt(attemptId)) return NextResponse.json({ message: 'See harjutus ei oota enam otsust.' }, { status: 409 });
+      return NextResponse.json({ ok: true, declined: true });
+    }
+    if (body.action !== 'approve') return NextResponse.json({ message: 'Vale tegevus.' }, { status: 400 });
+    const result = approveHeldRewardAttempt(attemptId);
+    return NextResponse.json({ ok: true, applied: result });
+  } catch (error) {
+    return publicErrorResponse(error, 'Toimingut ei saanud teha.', 409);
+  }
+});

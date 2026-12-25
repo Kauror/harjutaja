@@ -1,0 +1,20 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { readJsonObjectRequest } from '@/lib/server/http/jsonRequest';
+import { publicErrorResponse } from '@/lib/server/http/responses';
+import { withParent } from '@/lib/server/http/parentGuard';
+import { setFamilyNotice } from '@/lib/noticeboard';
+
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
+export const POST = withParent(async (req: NextRequest) => {
+  try {
+    const jsonBody = await readJsonObjectRequest(req);
+    if (jsonBody instanceof NextResponse) return jsonBody;
+    const body = jsonBody;
+    const text = setFamilyNotice(String(body.text ?? ''));
+    return NextResponse.json({ text });
+  } catch (error) {
+    return publicErrorResponse(error, 'Teksti ei saanud salvestada.', 400);
+  }
+});

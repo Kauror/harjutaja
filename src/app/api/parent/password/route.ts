@@ -1,0 +1,51 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { hasRememberedParentSession, setParentSession, updateParentPassword, verifyParentPassword } from '@/lib/parentAuth';
+import { withParent } from '@/lib/server/http/parentGuard';
+import { loginIdentity, reserveLoginAttempt, waitForLoginSlowdown, type LoginReservation } from '@/lib/auth/rateLimit';
+import { PublicRequestError, readJsonBody } from '@/lib/server/http/requestValidation';
+import { publicErrorResponse, rateLimitedResponse } from '@/lib/server/http/responses';
+
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
+// The current-password check is a password oracle for whoever holds an open
+// parent session (a parent signed in on the child's phone), so it shares the
+// parent sign-in throttle: wrong guesses count as sign-in failures, and while
+// the source is blocked even the right password is refused.
+export const POST = withParent(async (req: NextRequest) => {
+  const identity = loginIdentity(req.headers);
+  let attempt: LoginReservation;
+  try {
+    attempt = reserveLoginAttempt('parent_login', identity);
+  } catch (error) {
+    return rateLimitedResponse(error);
+  }
+  // A global flood of failures slows every attempt down a little; it never
+  // locks the family out (C3).
+  await waitForLoginSlowdown(attempt.slowdownMs);
+
+  let body: Record<string, unknown>;
+  try {
+    const parsed = await readJsonBody(req);
+    body = typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed) ? parsed as Record<string, unknown> : {};
+  } catch (error) {
+    if (error instanceof PublicRequestError) return NextResponse.json({ code: error.code, message: 'Päring on vigane.' }, { status: error.status });
+    throw error;
+  }
+  const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+  const nextPassword = typeof body.nextPassword === 'string' ? body.nextPassword : '';
+
+  if (!await verifyParentPassword(currentPassword)) {
+    return NextResponse.json({ message: 'Praegune parool on vale.' }, { status: 400 });
+  }
+  attempt.succeeded();
+  try {
+    await updateParentPassword(currentPassword, nextPassword);
+  } catch (error) {
+    // updateParentPassword's own messages are the Estonian rule texts.
+    return publicErrorResponse(error, 'Parooli ei saanud muuta.', 400);
+  }
+  // A new password signs every other device out; this one stays as it was.
+  await setParentSession(await hasRememberedParentSession());
+  return NextResponse.json({ ok: true });
+});
