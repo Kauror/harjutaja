@@ -1,17 +1,16 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ESTONIA, LEVELS, MAP_VIEWS, WORLD_PARTS, type LevelId } from '@/content/kaardimang/regions';
-import { KAARDIMANG_PAGES, type CompetitionSummary, type ParentCompetitionResponse } from '@/lib/kaardimang/api';
+import { type CompetitionSummary, type ParentCompetitionResponse } from '@/lib/kaardimang/api';
 import { DEFAULT_REWARDS, MEDALS, PLAYER_NAMES, PLAYERS, type KaardimangPlayer } from '@/lib/kaardimang/competition';
+import { ParentFold } from '@/app/components/parent/ParentParts';
 import { parentKaardimangClient } from './kaardimangClient';
-import { PARENT_PROFILES } from '@/lib/profiles';
 
 // The parent's side of the family competition (backlog KM-02): each player's
 // level, opening a competition on chosen maps for a number of days with the
 // stars for places 1–3, ending it early or extending it, and past results.
-// Eneli and Henrik play from here.
+// Eneli and Henrik play from Täna (KaardimangPlayCard).
 
 function viewLabel(id: string): string {
   const view = MAP_VIEWS.find((item) => item.id === id);
@@ -81,16 +80,10 @@ export default function KaardimangCompetitionPanel() {
     <div className='km-parent km-parent-comp'>
       {message ? <p role='status'>{message}</p> : null}
 
-      <div className='tb-actions'>
-        {(['eneli', 'henrik'] as const).map((player) => (
-          <Link key={player} className='tb-button tb-button-primary' href={KAARDIMANG_PAGES.parent(player)}>▶ Mängi {PARENT_PROFILES[player].essive}</Link>
-        ))}
-      </div>
-
       {data ? (
         <>
           <h3>Tasemed</h3>
-          <div className='km-levels'>
+          <div className='km-levels parent-form'>
             {PLAYERS.map((player: KaardimangPlayer) => (
               <label key={player} className='km-level-row'>
                 <span>{PLAYER_NAMES[player]}</span>
@@ -130,22 +123,21 @@ export default function KaardimangCompetitionPanel() {
               )}
             </div>
           ) : (
-            <form className='km-card km-comp-form' onSubmit={(event) => {
+            <form className='km-comp-form parent-form' onSubmit={(event) => {
               event.preventDefault();
               void apply(() => parentKaardimangClient.changeCompetition({ action: 'create', title, views, days, rewards }), 'Võistlus on avatud.');
             }}>
-              <label>Nimi <input value={title} maxLength={60} onChange={(event) => setTitle(event.target.value)} required /></label>
-              <fieldset>
-                <legend>Kaardid <span className='tb-muted'>({views.length ? views.map(viewLabel).join(', ') : 'vali vähemalt üks'})</span></legend>
+              <label><span>Nimi</span><input value={title} maxLength={60} onChange={(event) => setTitle(event.target.value)} required /></label>
+              <ParentFold title='Kaardid' summary={views.length ? views.map(viewLabel).join(', ') : 'Vali vähemalt üks'}>
                 {VIEW_GROUPS.map((group) => (
-                  <div key={group.label} className='km-chips'>
+                  <div key={group.label} className='km-chips' role='group' aria-label={group.label}>
                     {group.ids.map((id) => (
                       <button key={id} type='button' className='filter-chip' aria-pressed={views.includes(id)} onClick={() => toggleView(id)}>{views.includes(id) ? '✓ ' : ''}{viewLabel(id)}</button>
                     ))}
                   </div>
                 ))}
-              </fieldset>
-              <label>Kestus <input type='number' min={1} max={60} value={days} onChange={(event) => setDays(Number(event.target.value))} /> päeva</label>
+              </ParentFold>
+              <label><span>Kestus (päeva)</span><input type='number' min={1} max={60} value={days} onChange={(event) => setDays(Number(event.target.value))} /></label>
               <fieldset>
                 <legend>Tähed lastele (1. / 2. / 3. koht)</legend>
                 <div className='km-rewards'>
@@ -155,21 +147,20 @@ export default function KaardimangCompetitionPanel() {
                   ))}
                 </div>
               </fieldset>
-              <p className='tb-muted'>Punkte annavad iga mängija päeva kolm esimest vooru nendel kaartidel. Vanemad saavad medali, tähti mitte.</p>
-              <button type='submit' className='tb-button tb-button-primary' disabled={busy || views.length === 0}>Ava võistlus</button>
+              <p className='pv-hint'>Punkte annavad iga mängija päeva kolm esimest vooru nendel kaartidel. Vanemad saavad medali, tähti mitte.</p>
+              <button type='submit' className='pv-btn' data-k='ok' disabled={busy || views.length === 0}>Ava võistlus</button>
             </form>
           )}
 
           {data.history.length ? (
-            <details>
-              <summary>Varasemad võistlused ({data.history.length})</summary>
+            <ParentFold title={`Varasemad võistlused (${data.history.length})`}>
               {data.history.map((competition) => (
                 <div key={competition.id} className='km-comp-history'>
                   <p><strong>„{competition.title}“</strong> · {competition.status === 'cancelled' ? 'tühistatud, auhindu ei jagatud' : `lõppes ${competition.endDate.split('-').reverse().join('.')}`}</p>
                   <Standings competition={competition} />
                 </div>
               ))}
-            </details>
+            </ParentFold>
           ) : null}
         </>
       ) : <p>Laadin...</p>}

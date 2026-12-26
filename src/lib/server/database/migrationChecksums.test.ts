@@ -40,7 +40,8 @@ const PINNED = [
   '32:punktid_board_60:5b36c0ce0e23d1ff00ad6771b07cec99a27e9e60128fa68f57b22e4f84266870',
   '33:punktid_end_offer:f0365c5a5f1f2635693bf91669eb7b0e343bce500863b2dcec11056f35655862',
   '34:arvutusmang_facts:1d7abdf18ae71b2d1ffe73757fae9b6ec96ce04369d8be4942cbb5e71a9ef839',
-  '35:punktid_mark:964356e9b2d3aeaa31b7db679e3875086bad5f2ef0c46d619e5aa750bdd80f9e'
+  '35:punktid_mark:964356e9b2d3aeaa31b7db679e3875086bad5f2ef0c46d619e5aa750bdd80f9e',
+  '36:store_purchase_approval:c5c395c139d464c0d0ef3c32a559bf0f1bccbfd8ad297f193c5b34f7750c5b59'
 ].join('\n');
 
 describe('migration checksums', () => {

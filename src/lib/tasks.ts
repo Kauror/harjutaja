@@ -455,7 +455,7 @@ export function completeTaskAssignmentAt(assignmentId: number, learner: Learner,
   const result = complete();
   // The parent's devices hear about a chore that waits for their yes. Queued
   // to run after this request, so it fires only once the change is stored.
-  if (result.pending && approvalTitle) notifyParentsChoreApproval(learner, approvalTitle);
+  if (result.pending && approvalTitle) notifyParentsChoreApproval(learner, assignmentId, approvalTitle);
   return result;
 }
 

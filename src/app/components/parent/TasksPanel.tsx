@@ -6,6 +6,7 @@ import { taskWord } from '@/lib/history';
 import { ASSIGNMENT_LABELS, parseWeekdays, RECURRENCE_LABELS, today, WEEKDAYS } from './format';
 import { failureMessage, jsonInit } from './parentApi';
 import type { AssignmentMode, Dashboard, RecurrenceType, Template } from './types';
+import { ParentSwitch } from './ParentParts';
 import { useParentApi, useParentResource, useParentSaving } from './useParentApi';
 
 // "Tegevused": the chore templates. Their list lives in the dashboard, so a
@@ -110,7 +111,7 @@ export function TasksPanel({ onSummary, adding = false, onAddDone }: { onSummary
             <label><span>Kordumine</span><select value={recurrenceType} onChange={(event) => setRecurrenceType(event.target.value as RecurrenceType)}>{Object.entries(RECURRENCE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
             {recurrenceType === 'once' ? <label><span>Kuupäev</span><input type='date' value={onceDate} onChange={(event) => setOnceDate(event.target.value)} /></label> : <label><span>Alguskuupäev</span><input type='date' value={startDate} onChange={(event) => setStartDate(event.target.value)} /></label>}
             {recurrenceType === 'selected_weekdays' && <div className='weekday-picker'>{WEEKDAYS.map((day) => <button type='button' key={day.id} className={selectedWeekdays.includes(day.id) ? 'filter-chip active' : 'filter-chip'} onClick={() => setSelectedWeekdays((prev) => prev.includes(day.id) ? prev.filter((x) => x !== day.id) : [...prev, day.id])}>{day.label}</button>)}</div>}
-            <label className='parent-checkbox parent-approval-toggle'><input type='checkbox' checked={requiresApproval} onChange={(event) => setRequiresApproval(event.target.checked)} /> Vajab vanema kinnitust</label>
+            <ParentSwitch label='Vajab vanema kinnitust' checked={requiresApproval} onChange={setRequiresApproval} />
             <div className='parent-action-row'>
               <button type='button' className='filter-chip' onClick={cancelForm}>Loobu</button>
               <button type='submit'>{editingTaskId ? 'Muuda tegevust' : 'Salvesta'}</button>

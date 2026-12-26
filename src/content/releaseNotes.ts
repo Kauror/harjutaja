@@ -15,6 +15,19 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '2026.12.26',
+    changes: [
+      'Vanemaala: Halda ja Seaded on seest sama lihtsad kui Täna leht. Pikad jaotised on lühemad: loodusõpetuse iga õppetükk on üks rida, mille saab avada, ja auhindade teemad on eraldi ridadel.',
+      'Vanemaala: Halda all on nüüd kolm lehte: Tegevused, Pood ja Õppimine. Õppimine ühendab õppesisu ja harjutused, ülal on ained ja mängud, all harjutuste nimekiri. Punktide ja Nuputamise lülitid on ka seal.',
+      'Vanemaala: Seadetes on kõik tähtede ja auhindade reeglid ühes kohas, „Tähed ja auhinnad“.',
+      'Vanemaala: poe all on laste ostud nüüd kinnine rida, kus on näha viimane ost. Kogu nimekirja saab avada.',
+      'Vanemaala: igal pool on samad lülitid, nupud ja pealkirjad. Pikemad selgitused avanevad vajutusest „Kuidas see töötab?“.',
+      'Pood: kui laps ostab midagi (näiteks ekraaniaega), saavad vanemad telefoni teate ja kinnitavad ostu või lükkavad selle tagasi. Tagasi lükatud ostu tähed saab laps kohe tagasi.',
+      'Vanemate teated: iga kinnitust vajav tegevus ja ost tuleb eraldi teatena. Teate puudutamine avab kohe selle, millele on vaja vastata.',
+      'Vanemate avaleht: „Vajab sinu otsust“ uueneb ise, kui laps midagi saadab. Uus on ka teade harjutusest, mille tähed ootavad vanema otsust.'
+    ]
+  },
+  {
     version: '2026.12.25',
     changes: [
       'Punktid: animatsioone on nüüd palju vähem. Tavaline käik paneb lihtsalt täpi või risti maha, ilma välgatuse ja sisselennuta. Vigurid (elustuv kujund, välk, südamelöök, kroon, väikese saagi joonistus, vaikse laua liikumine) jagavad ühte pikka pausi, nii et midagi juhtub umbes kord paarikümne käigu peale. Viie ja enama täpi püüdmine saab oma joonistuse alati.',

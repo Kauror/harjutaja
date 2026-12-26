@@ -3,6 +3,8 @@
 .pv-page .parent-toast-stack{bottom:calc(84px + env(safe-area-inset-bottom))}
 .pv-h+.pv-ask{border-top:0;padding-top:0}
 .pv-ask-line>span:last-child:not(:first-child){white-space:nowrap;color:var(--c-green-700)}
+.pv-ask-line>span[data-spent]:last-child:not(:first-child){color:var(--c-gray-500)}
+.pv-ask[data-asked]{margin:0 -8px;padding:10px 8px;border-radius:12px;box-shadow:inset 0 0 0 2px var(--c-green-700)}
 .pv-kid[data-learner="janne"]{--c:var(--c-pink-600)}
 .pv-bar i{display:block;height:8px;border-radius:999px;background:var(--c-eef0f3);overflow:hidden}
 .pv-bar i b{display:block;height:100%;border-radius:999px;background:var(--c)}
@@ -600,8 +602,6 @@ a.pk-button{display:inline-flex;align-items:center;justify-content:center;text-d
 /* Täna, kept short (KO 25.12): the title and date share a line, an empty
    approvals card is one line, the children stand side by side where there is
    room and list only what is done, and each game is one row. */
-.pv-page[data-view="tana"] .pv-top>div{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}
-.pv-page[data-view="tana"] .pv-top p{margin:0}
 .pv-asks[data-empty="true"]{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px}
 .pv-kids{display:grid;gap:12px;min-width:0}
 .pv-kid{align-content:start}
@@ -622,3 +622,108 @@ a.pk-button{display:inline-flex;align-items:center;justify-content:center;text-d
 .pv-game-link small{font-size:11.5px;color:var(--c-gray-500);white-space:nowrap}
 .pv-game-link:focus-visible{outline:2px solid var(--c-blue-600);outline-offset:2px}
 @media (min-width:700px){.pv-kids{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* One look for every section of the parent area, the same as Täna (26.12):
+   plain headings, thin lines instead of boxes, one switch, one button. */
+.pv-page button,.pv-page input,.pv-page select,.pv-page textarea{font-family:inherit}
+.pv-page h3,.pv-page h4{margin:0;font-family:inherit;font-size:14px;font-weight:700;letter-spacing:0;color:var(--c-gray-900)}
+.pv-page .pv-top>div{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}
+.pv-page .pv-top p{margin:0}
+.pv-page .offline-warning{margin:0;padding:8px 10px;border-radius:8px;background:var(--c-amber-50);color:var(--c-amber-800);font-size:13px;line-height:1.4}
+.pv-page .tb-muted,.pv-page .km-parent p,.pv-page .kmg-parent-child>p,.pv-page .stock-list>p{margin:0;font-size:13px;line-height:1.45;color:var(--c-gray-500)}
+.pv-page a.pv-btn{padding:4px 10px;text-align:center}
+.pv-btns>:last-child:nth-child(odd){grid-column:1/-1}
+/* A topic inside a section, and a longer explanation. */
+.pv-fold{min-width:0;border-bottom:1px solid var(--c-f0f1f3)}
+.pv-fold:last-child{border-bottom:0}
+.pv-fold>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-height:48px;padding:6px 0;cursor:pointer;list-style:none}
+.pv-fold>summary::-webkit-details-marker{display:none}
+.pv-fold>summary strong{display:block;font-size:14px;font-weight:600;color:var(--c-gray-900);line-height:1.3}
+.pv-fold>summary small{display:block;margin-top:1px;font-size:12.5px;font-weight:400;color:var(--c-gray-500);line-height:1.3;overflow-wrap:anywhere}
+.pv-fold[open]>summary .pv-caret{transform:rotate(180deg)}
+.pv-fold-body{display:grid;gap:10px;padding:2px 0 12px;min-width:0}
+.pv-help>summary{position:relative;width:fit-content;font-size:12.5px;font-weight:600;color:var(--c-gray-600);cursor:pointer}
+.pv-help>summary::after{content:'';position:absolute;inset:-15px 0}
+.pv-help>p{margin-top:6px}
+.pv-fold>summary:focus-visible,.pv-help>summary:focus-visible,.tb-admin-unit-toggle:focus-visible{outline:2px solid var(--c-blue-600);outline-offset:2px}
+/* A card that is only one closed topic. */
+.pv-page .pv-tab-panel .parent-card.pv-fold-card{padding-block:2px}
+.pv-fold-card .pv-fold-body{padding-bottom:4px}
+/* Forms: short fields two per row, also on a phone. */
+.pv-page .parent-task-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pv-page .parent-task-form>*,.pv-page .parent-form-fieldset>*{min-width:0}
+.pv-page .parent-task-form label:has(input:not([type]),small),.pv-page .parent-task-form .pk-kids-switch,.pv-page .parent-task-form .parent-action-row{grid-column:1/-1}
+.pv-page .parent-form label.pk-kids-switch{display:flex;gap:12px}
+.pv-page .parent-form .pk-kids-switch input{width:44px;height:26px;min-height:0;padding:0;border:0;border-radius:999px;background:var(--c-gray-300)}
+.pv-page .parent-form .pk-kids-switch input:checked{background:var(--c-fill-green-600)}
+.pv-page .pk-kids-switch span{font-size:14px;color:var(--c-gray-900)}
+.pv-page .pk-kids-switch strong{font-size:14px;font-weight:600;color:var(--c-gray-900)}
+.pv-page .parent-form label small{font-size:12.5px;font-weight:400;color:var(--c-gray-500)}
+.pv-page .weekday-picker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.pv-page .weekday-picker>span{grid-column:1/-1;font-size:12px;font-weight:600;color:var(--c-gray-500)}
+.pv-page .weekday-picker .filter-chip{padding:0}
+.pv-page .monthly-standing{padding:8px 10px;border-radius:8px;gap:2px 10px}
+.pv-page .monthly-standing strong{font-size:14px;font-weight:700}
+.pv-page .monthly-standing span{font-weight:500}
+/* Buttons that do something are the same outlined button everywhere; round chips are choices. */
+.pv-page .stock-actions button,.pv-page .tb-admin .filter-chip,.pv-page .km-parent .tb-actions .filter-chip,.pv-page .parent-action-row .filter-chip{position:relative;border-radius:8px;font-size:13px}
+.pv-page .stock-actions button,.pv-page .tb-admin .filter-chip,.pv-page .km-parent .tb-actions .filter-chip{min-height:36px;padding:0 10px}
+.pv-page .stock-actions button::after,.pv-page .tb-admin .filter-chip::after,.pv-page .km-parent .tb-actions .filter-chip::after{content:'';position:absolute;inset:-5px 0}
+.pv-page .tb-actions,.pv-page .tb-admin-actions,.pv-page .tb-admin-preview{gap:8px}
+.pv-page .stock-row{flex-wrap:nowrap}
+.pv-page .stock-info{min-width:0;overflow-wrap:anywhere}
+/* Tähed ja karikad: one plain line per child. */
+.parent-adjust-block{grid-template-columns:104px minmax(0,1fr);gap:8px;border-top:1px solid var(--c-f0f1f3);padding-top:2px}
+.pv-page .parent-adjust-block h3{padding-top:13px;font-weight:600}
+.parent-adjust-grid{gap:4px}
+.parent-adjust-row{min-height:44px;padding:0;border:0;border-radius:0;background:none}
+.pv-page .parent-adjust-name{font-weight:600}
+.pv-page .parent-adjust-value{font-size:15px;font-weight:600;color:var(--c-gray-900)}
+.pv-page .parent-stepper{min-width:88px;justify-content:flex-end;gap:0}
+.pv-page .parent-stepper button{position:relative;background:none;font-size:18px;font-weight:600;color:var(--c-gray-900)}
+.pv-page .parent-stepper button::before{content:'';position:absolute;inset:4px;border-radius:8px;border:1px solid var(--c-gray-300)}
+.pv-page .parent-stepper button:disabled{opacity:.4}
+/* Nädala kokkuvõte: the children side by side. */
+.pv-page .weekly-digest-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pv-page .weekly-digest-child{padding:0;border:0;border-radius:0;background:none}
+.pv-page .weekly-digest-child h3{margin:0 0 4px}
+.pv-page .weekly-digest-stats{gap:4px}
+.pv-page .weekly-digest-range{font-size:12.5px;font-weight:400;color:var(--c-gray-500)}
+.pv-page .weekly-digest-stats span{font-weight:400;color:var(--c-gray-500)}
+.pv-page .weekly-digest-stats strong{font-size:14px;font-weight:600;color:var(--c-gray-900);white-space:nowrap}
+.pv-page .weekly-digest-link{min-height:44px;display:inline-flex;align-items:center;border:0;font-size:13.5px;font-weight:600}
+/* Loodusõpetuse õppetükid: one row per chapter. */
+.pv-page .tb-admin-units{gap:0}
+.pv-page .tb-admin-unit{display:block;padding:0;border:0;border-top:1px solid var(--c-f0f1f3);border-radius:0;background:none}
+.tb-admin-unit-toggle{width:100%;min-height:48px;padding:6px 0;border:0;background:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;text-align:left;cursor:pointer;color:var(--c-gray-900)}
+.tb-admin-unit-toggle[aria-expanded="true"] .pv-caret{transform:rotate(180deg)}
+.tb-admin-unit-name strong{display:block;font-size:14px;font-weight:600;line-height:1.3}
+.tb-admin-unit-name small{display:block;margin-top:1px;font-size:12.5px;font-weight:400;color:var(--c-gray-500);line-height:1.3}
+.tb-admin-unit[data-waiting="true"] .tb-admin-unit-name small{color:var(--tb-bad-ink);font-weight:600}
+.tb-admin-unit-toggle .tb-admin-chips{justify-content:flex-end}
+.pv-page .tb-admin-chip{font-size:12px;font-weight:600}
+.tb-admin-unit-body{display:grid;gap:10px;padding:2px 0 12px}
+.pv-page .tb-admin-meta{font-size:12.5px;font-weight:400;color:var(--c-gray-500)}
+.pv-page .tb-admin-progress{padding:0;background:none}
+.pv-page .tb-admin-progress-head{font-size:13.5px}
+.pv-page .tb-admin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pv-page .tb-admin-stats div{padding:0;background:none}
+.pv-page .tb-admin-stats dt{font-size:12px;font-weight:400;color:var(--c-gray-500)}
+.pv-page .tb-admin-stats dd{font-size:13.5px;font-weight:600;color:var(--c-gray-900)}
+/* Kaardimäng and Korrutusmäng. */
+.pv-page .km-levels{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pv-page .km-level-row{display:grid;gap:4px;justify-content:stretch}
+.pv-page .km-level-row select{width:100%}
+.pv-page .km-comp-form legend{padding:0;font-size:12px;font-weight:600;color:var(--c-gray-500)}
+.pv-page .km-comp-form>.pv-fold{border-top:1px solid var(--c-f0f1f3)}
+.pv-page .km-comp{padding:10px 12px;border-radius:8px;box-shadow:none}
+.pv-page .km-parent p.km-comp-title{font-size:14px;font-weight:700;color:var(--c-gray-900)}
+.pv-page .km-comp-table li{font-size:14px}
+.pv-page .km-inline{font-size:13px}
+.pv-page .km-inline input{padding:0 8px;border:1px solid var(--c-gray-300);border-radius:8px;font-size:16px}
+.pv-page .kmg-stats{gap:0}
+.pv-page .kmg-stats-block{gap:6px;padding:10px 0;border:0;border-top:1px solid var(--c-f0f1f3);border-radius:0;background:none}
+.pv-page .kmg-stats-tiles{gap:6px 12px}
+.pv-page .kmg-stats-tiles div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pv-page .kmg-stats-tiles dd{font-size:14px;font-weight:600;white-space:nowrap}
+.pv-page .kmg-stats-bar{block-size:48px}
+.pv-page .kmg-stats-list,.pv-page .kmg-stats-note{font-size:13px}

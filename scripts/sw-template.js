@@ -187,13 +187,17 @@ self.addEventListener('push', (event) => {
   try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data ? event.data.text() : '' }; }
   const title = typeof data.title === 'string' && data.title ? data.title : 'Harjutaja';
   const url = typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/';
-  event.waitUntil(self.registration.showNotification(title, {
+  // An open page refreshes its own list (the parent's "Vajab sinu otsust").
+  const tellPages = self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    .then((windows) => { for (const client of windows) client.postMessage({ type: 'PUSH_NOTICE', url }); })
+    .catch(() => {});
+  event.waitUntil(Promise.all([tellPages, self.registration.showNotification(title, {
     body: typeof data.body === 'string' ? data.body : '',
     icon: '/web-app-manifest-192x192.png',
     badge: '/web-app-manifest-192x192.png',
     tag: typeof data.tag === 'string' ? data.tag : undefined,
     data: { url }
-  }));
+  })]));
 });
 
 self.addEventListener('notificationclick', (event) => {

@@ -888,7 +888,7 @@ body:has(.eluka-demo) .offline-status{bottom:calc(var(--eluka-hud, 90px) + 62px)
 .store-buy{position:relative;min-height:30px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:850;box-shadow:none}
 .store-buy::after{content:'';position:absolute;inset:-7px 0}
 .store-buy:disabled{background:var(--c-eef2f7);color:var(--c-slate-400);opacity:1;cursor:default}
-.store-recent{min-height:44px;padding:0 12px;border-radius:12px;background:var(--c-white);border:var(--card-border);display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--c-slate-700);font-size:13px;font-weight:750;text-decoration:none}
+.store-recent{min-width:0;min-height:44px;padding:0 12px;border-radius:12px;background:var(--c-white);border:var(--card-border);display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--c-slate-700);font-size:13px;font-weight:750;text-decoration:none}
 .store-recent span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .store-gift{border-radius:16px;background:var(--c-orange-50);border:1px solid var(--c-orange-200);overflow:hidden}
 .store-gift-summary{cursor:pointer;list-style:none;padding:11px 14px;font-size:16px;font-weight:850;color:var(--c-orange-800);display:flex;align-items:center;gap:8px}

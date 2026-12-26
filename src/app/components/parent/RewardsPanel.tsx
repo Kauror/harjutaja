@@ -8,6 +8,7 @@ import { learnerLabel, REWARD_SCOPE_LABELS, rewardsSummary } from './format';
 import { failureMessage, jsonInit } from './parentApi';
 import type { MonthlyPrize, RewardLearnerScope, RewardRule } from './types';
 import { useParentApi, useParentResource, useParentSaving } from './useParentApi';
+import { ParentFold, ParentHelp, ParentSwitch } from './ParentParts';
 import { TeamGoalSettingsCard } from './TeamGoalSettingsCard';
 
 const emptyRewardForm = {
@@ -22,8 +23,8 @@ const rulesFrom = (body: unknown) => {
   return Array.isArray(rules) ? rules as RewardRule[] : [];
 };
 
-// "Auhinnad": the monthly competition prize and the streak reward rules.
-export function RewardsPanel({ onSummary }: { onSummary: (summary: string) => void }) {
+// Part of "Tähed ja auhinnad": the monthly competition prize and the streak reward rules.
+export function RewardsPanel() {
   const api = useParentApi();
   const saving = useParentSaving();
   const { data: monthlyPrize, setData: setMonthlyPrize } = useParentResource<MonthlyPrize>('monthly');
@@ -39,11 +40,6 @@ export function RewardsPanel({ onSummary }: { onSummary: (summary: string) => vo
   useEffect(() => {
     if (monthlyPrize && !monthlyPrizeDirty.current) setMonthlyPrizeInput(monthlyPrize.prizeStars ?? 10);
   }, [monthlyPrize]);
-
-  const ruleCount = rules?.length ?? null;
-  useEffect(() => {
-    if (ruleCount !== null) onSummary(rewardsSummary(ruleCount));
-  }, [onSummary, ruleCount]);
 
   const resetRewardForm = () => {
     setEditingRewardId(null);
@@ -124,9 +120,9 @@ export function RewardsPanel({ onSummary }: { onSummary: (summary: string) => vo
 
   return (
     <>
-      <section className='parent-card'>
-        <h3>🏆 Kuu võistlus</h3>
-        <p>Iga päev saab rohkem ülesandeid lahendanud laps ühe karika. Kuu lõpus võidab see, kellel on rohkem karikaid, ja saab auhinnaks tähed. Auhind makstakse välja automaatselt uue kuu esimesel päeval. Viigi korral auhinda ei anta.</p>
+      <ParentFold title='🏆 Kuu võistlus' summary={monthlyPrize ? `Võitjale ${formatStars(monthlyPrize.prizeStars)} ⭐ · Kaspar ${monthlyPrize.standing.kasparTrophies}, Janne ${monthlyPrize.standing.janneTrophies}` : undefined}>
+        <p className='pv-hint'>Kuu lõpus saab tähed see laps, kellel on rohkem karikaid.</p>
+        <ParentHelp>Iga päev saab rohkem ülesandeid lahendanud laps ühe karika. Auhind makstakse välja automaatselt uue kuu esimesel päeval. Viigi korral auhinda ei anta.</ParentHelp>
         <form className='parent-form parent-task-form' onSubmit={saveMonthlyPrize}>
           <fieldset className='parent-form-fieldset' disabled={saving}>
             <label><span>Auhind võitjale (tähti)</span><input type='number' step='0.1' min={0} max={1000} value={monthlyPrizeInput} onChange={(event) => { monthlyPrizeDirty.current = true; setMonthlyPrizeInput(Number(event.target.value)); }} /></label>
@@ -140,26 +136,11 @@ export function RewardsPanel({ onSummary }: { onSummary: (summary: string) => vo
             <span>{monthlyPrize.standing.leader === 'tie' ? 'Hetkel viik' : `Juhib ${learnerLabel(monthlyPrize.standing.leader)}`}</span>
           </div>
         )}
-      </section>
+      </ParentFold>
       <TeamGoalSettingsCard />
-      <section className='parent-card'>
-        <h3>Õpiseeria auhinnad</h3>
-        <p>Auhinnad annavad lisatähti, kui laps jõuab harjutuste tegemisel teatud päevade seeriani. Näiteks 5 päeva järjest harjutamise eest antakse boonustähed. Seeria katkemisel ja uuesti samasse piirini jõudmisel antakse auhind uuesti.</p>
-        <form className='parent-form parent-task-form' onSubmit={saveRewardRule}>
-          <fieldset className='parent-form-fieldset' disabled={saving}>
-            <label><span>Päevade seeria</span><input type='number' min={1} max={365} value={rewardForm.thresholdDays} onChange={(event) => setRewardForm({ ...rewardForm, thresholdDays: Number(event.target.value) })} /></label>
-            <label><span>Tähti auhinnaks</span><input type='number' step='0.1' min={0.1} max={1000} value={rewardForm.rewardStars} onChange={(event) => setRewardForm({ ...rewardForm, rewardStars: Number(event.target.value) })} /></label>
-            <label><span>Kellele?</span><select value={rewardForm.learnerScope} onChange={(event) => setRewardForm({ ...rewardForm, learnerScope: event.target.value as RewardLearnerScope })}>{Object.entries(REWARD_SCOPE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-            <label className='parent-checkbox'><input type='checkbox' checked={rewardForm.enabled} onChange={(event) => setRewardForm({ ...rewardForm, enabled: event.target.checked })} /> Aktiivne</label>
-            <div className='parent-action-row'>
-              {editingRewardId && <button type='button' className='filter-chip' onClick={resetRewardForm}>Tühista</button>}
-              <button type='submit'>{editingRewardId ? 'Muuda auhinda' : 'Lisa auhind'}</button>
-            </div>
-          </fieldset>
-        </form>
-      </section>
-      <section className='parent-card'>
-        <h3>Seadistatud auhinnad</h3>
+      <ParentFold title='🔥 Õpiseeria auhinnad' summary={rules ? rewardsSummary(rules.length) : undefined}>
+        <p className='pv-hint'>Lisatähed, kui laps on harjutanud mitu päeva järjest.</p>
+        <ParentHelp>Näiteks 5 päeva järjest harjutamise eest antakse boonustähed. Kui seeria katkeb ja laps jõuab uuesti sama piirini, saab ta auhinna uuesti.</ParentHelp>
         <div className='stock-list'>
           {rewardRules.map((rule) => (
             <div key={rule.id} className={editingRewardId === rule.id ? 'stock-row editing' : 'stock-row'}>
@@ -174,9 +155,22 @@ export function RewardsPanel({ onSummary }: { onSummary: (summary: string) => vo
               </div>
             </div>
           ))}
-          {rewardRules.length === 0 && <p>Auhindu ei ole veel lisatud.</p>}
+          {rules && rewardRules.length === 0 && <p>Auhindu ei ole veel lisatud.</p>}
         </div>
-      </section>
+        <h3>{editingRewardId ? 'Muuda auhinda' : 'Uus auhind'}</h3>
+        <form className='parent-form parent-task-form' onSubmit={saveRewardRule}>
+          <fieldset className='parent-form-fieldset' disabled={saving}>
+            <label><span>Päevade seeria</span><input type='number' min={1} max={365} value={rewardForm.thresholdDays} onChange={(event) => setRewardForm({ ...rewardForm, thresholdDays: Number(event.target.value) })} /></label>
+            <label><span>Tähti auhinnaks</span><input type='number' step='0.1' min={0.1} max={1000} value={rewardForm.rewardStars} onChange={(event) => setRewardForm({ ...rewardForm, rewardStars: Number(event.target.value) })} /></label>
+            <label><span>Kellele?</span><select value={rewardForm.learnerScope} onChange={(event) => setRewardForm({ ...rewardForm, learnerScope: event.target.value as RewardLearnerScope })}>{Object.entries(REWARD_SCOPE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+            <ParentSwitch label='Aktiivne' checked={rewardForm.enabled} onChange={(enabled) => setRewardForm({ ...rewardForm, enabled })} />
+            <div className='parent-action-row'>
+              {editingRewardId && <button type='button' className='filter-chip' onClick={resetRewardForm}>Tühista</button>}
+              <button type='submit'>{editingRewardId ? 'Muuda auhinda' : 'Lisa auhind'}</button>
+            </div>
+          </fieldset>
+        </form>
+      </ParentFold>
     </>
   );
 }

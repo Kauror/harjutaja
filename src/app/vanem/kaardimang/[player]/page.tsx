@@ -9,5 +9,5 @@ export const runtime = 'nodejs';
 export default async function ParentKaardimangPage({ params }: { params: Promise<{ player: string }> }) {
   const { player } = await params;
   if (player !== 'eneli' && player !== 'henrik') notFound();
-  return <PreviewGate><KaardimangApp scope='parent' player={player} backHref='/vanem/halda?tab=sisu' backLabel='Vanema ala' /></PreviewGate>;
+  return <PreviewGate><KaardimangApp scope='parent' player={player} backHref='/vanem/halda?tab=oppimine' backLabel='Vanema ala' /></PreviewGate>;
 }

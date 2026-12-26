@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { calendarDateEt } from '@/lib/formatDate';
 import { formatStars } from '@/lib/formatStars';
 import { learnerLabel } from './format';
 import { LEARNERS, type WeeklyDigest } from './types';
@@ -12,7 +13,7 @@ export function WeeklyDigestPanel() {
     <section className='parent-card weekly-digest-card'>
       {!weeklyDigest ? <p>Laadin...</p> : (
         <>
-          <p className='weekly-digest-range'>{weeklyDigest.from} – {weeklyDigest.to}</p>
+          <p className='weekly-digest-range'>{calendarDateEt(weeklyDigest.from)} – {calendarDateEt(weeklyDigest.to)}</p>
           <div className='weekly-digest-grid'>
             {LEARNERS.map((child) => {
               const digest = weeklyDigest.learners[child];
@@ -30,7 +31,7 @@ export function WeeklyDigestPanel() {
               );
             })}
           </div>
-          <Link className='weekly-digest-link' href='/history'>📊 Vaata täielikku statistikat</Link>
+          <Link className='weekly-digest-link' href='/history'>Vaata täielikku statistikat →</Link>
         </>
       )}
     </section>

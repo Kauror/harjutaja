@@ -4,6 +4,7 @@ import type { FormEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { failureMessage, jsonInit } from './parentApi';
 import type { LearningSettings } from './types';
+import { ParentSwitch } from './ParentParts';
 import { useParentApi, useParentResource, useParentSaving } from './useParentApi';
 
 const defaultLearningSettings: LearningSettings = {
@@ -53,7 +54,7 @@ export function LearningSettingsPanel() {
 
   return (
     <section className='parent-card'>
-      <p>Õppimise punktid annavad tähti harjutuste tegemise eest. Sama harjutuse kordamisel väheneb tänane väärtus, et vältida lihtsat punktide kogumist.</p>
+      <p>Harjutuse eest saab algväärtuse jagu tähti. Sama harjutust samal päeval korrates saab iga kord vähem.</p>
       <form className='parent-form parent-task-form' onSubmit={save}>
         <fieldset className='parent-form-fieldset' disabled={saving}>
           <label><span>Algväärtus</span><input type='number' step='0.1' min={0} max={20} value={learningSettings.baseValue} onChange={(event) => edit({ baseValue: Number(event.target.value) })} /></label>
@@ -62,8 +63,8 @@ export function LearningSettingsPanel() {
           <label><span>Päevane õppimise piir</span><input type='number' step='0.1' min={0} max={100} value={learningSettings.dailyCap} onChange={(event) => edit({ dailyCap: Number(event.target.value) })} /></label>
           <label><span>Seeriaboonuse samm</span><input type='number' min={1} max={365} value={learningSettings.streakIntervalDays} onChange={(event) => edit({ streakIntervalDays: Number(event.target.value) })} /></label>
           <label><span>Seeriaboonus</span><input type='number' step='0.1' min={0} max={100} value={learningSettings.streakBonusAmount} onChange={(event) => edit({ streakBonusAmount: Number(event.target.value) })} /></label>
-          <label className='parent-checkbox'><input type='checkbox' checked={learningSettings.learningPointsEnabled} onChange={(event) => edit({ learningPointsEnabled: event.target.checked })} /> Õppimise punktid sees</label>
-          <label className='parent-checkbox'><input type='checkbox' checked={learningSettings.streakBonusEnabled} onChange={(event) => edit({ streakBonusEnabled: event.target.checked })} /> Seeriaboonus sees</label>
+          <ParentSwitch label='Õppimise punktid sees' checked={learningSettings.learningPointsEnabled} onChange={(learningPointsEnabled) => edit({ learningPointsEnabled })} />
+          <ParentSwitch label='Seeriaboonus sees' checked={learningSettings.streakBonusEnabled} onChange={(streakBonusEnabled) => edit({ streakBonusEnabled })} />
           <button type='submit'>Salvesta</button>
         </fieldset>
       </form>

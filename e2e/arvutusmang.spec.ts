@@ -8,7 +8,7 @@ import { ARVUTUSMANG_EXERCISE_ID } from '../src/lib/korrutusmang/exercise';
 // plays the first level to the end and the next one opens.
 
 async function parentLogin(page: Page) {
-  await navigateStable(page, '/vanem/halda?tab=harjutused');
+  await navigateStable(page, '/vanem/halda?tab=oppimine');
   const password = page.getByLabel('Sisesta parool');
   if (await password.count() > 0) {
     await password.click();

@@ -11,7 +11,7 @@ import type { LearningExercise, Learner } from './types';
 import { useParentApi, useParentResource } from './useParentApi';
 
 // "Harjutuste kogu": which exercises each child sees, with its filters. The
-// games (Nuputamine) are switched under Seaded → Mängud lastele instead.
+// games (Nuputamine) are switched above it, under Punktid ja Nuputamine.
 export function LibraryPanel({ onSummary }: { onSummary: (summary: string) => void }) {
   const api = useParentApi();
   const { data, setData } = useParentResource<LearningExercise[]>('library', exercisesFrom);
@@ -50,7 +50,8 @@ export function LibraryPanel({ onSummary }: { onSummary: (summary: string) => vo
   };
 
   return (
-    <section className='parent-card'>
+    <section className='parent-card pv-card' aria-label='Harjutused'>
+      <h3>Harjutused</h3>
       <p>Lapsele näidatakse päevas kuni 4 harjutust: kõik <strong>püsivad</strong> ja juhuslik valik <strong>rotatsioonist</strong>. Valik vahetub iga päev. Kordamine lisandub 5.-na, kui vaja.</p>
       <div className='parent-form parent-library-filters'>
         <label><span>Laps</span><select value={childFilter} onChange={(event) => setChildFilter(event.target.value as 'all' | Learner)}><option value='all'>Kõik</option><option value='kaspar'>Kaspar</option><option value='janne'>Janne</option></select></label>

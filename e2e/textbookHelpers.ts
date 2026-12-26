@@ -26,8 +26,8 @@ export function actionId() {
 }
 
 export async function signInAsParent(page: Page) {
-  // Halda → Õppesisu holds the textbook panel.
-  await navigateStable(page, '/vanem/halda?tab=sisu');
+  // Halda → Õppimine holds the textbook panel.
+  await navigateStable(page, '/vanem/halda?tab=oppimine');
   const password = page.getByLabel('Sisesta parool');
   if (await password.count() > 0) {
     await password.click();

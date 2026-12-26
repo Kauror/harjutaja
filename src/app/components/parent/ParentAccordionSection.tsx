@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 
-// One row of a parent list (Täna, Halda → Õppesisu, Seaded): the title and a
+// One row of a parent list (Täna, Halda → Õppimine, Seaded): the title and a
 // one-line summary; tapping opens the panel under it.
 //
 // The content mounts only once the section is opened, so a closed section's

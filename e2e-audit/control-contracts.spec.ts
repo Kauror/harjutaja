@@ -35,12 +35,12 @@ test('every parent section opens and closes through its public control', async (
   await authenticateFamily(page);
   await authenticateParent(page);
 
-  // Täna, Halda → Õppesisu and Seaded each list their own sections; Halda's
-  // other lists (tasks, shop, exercises) are tabs, not sections.
+  // Täna, Halda → Õppimine and Seaded each list their own sections; Halda's
+  // other lists (tasks, shop) are tabs, not sections.
   const views = [
-    { path: '/vanem', sections: ['Tähed ja karikad', 'Nädala kokkuvõte'] },
-    { path: '/vanem/halda?tab=sisu', sections: ['Loodusõpetuse õppetükid', 'Inglise keele sõnavara', 'Kaardimäng'] },
-    { path: '/vanem/seaded', sections: ['Tähed harjutuste eest', 'Auhinnad', 'Teade laste avalehel', 'Võrguühenduseta kasutus', 'Ajaloo haldamine', 'Minu parool'] }
+    { path: '/vanem', sections: ['Minu aasta', 'Tähed ja karikad', 'Nädala kokkuvõte', 'Kool', 'Prinditav tööleht'] },
+    { path: '/vanem/halda?tab=oppimine', sections: ['Loodusõpetuse õppetükid', 'Inglise keele sõnavara', 'Inglise keele kontrolltööd', 'Kaardimäng', 'Korrutusmäng', 'Punktid ja Nuputamine'] },
+    { path: '/vanem/seaded', sections: ['Tähed ja auhinnad', 'Teade laste avalehel', 'Võrguühenduseta kasutus', 'Ajaloo haldamine', 'Eluka demo', 'See seade', 'Minu parool'] }
   ];
 
   for (const view of views) {
@@ -64,9 +64,9 @@ test('every parent section opens and closes through its public control', async (
   // The children's PIN is not changed from here.
   await expect(page.getByText(/PIN/)).toHaveCount(0);
 
-  // Halda's four lists switch in place.
+  // Halda's three lists switch in place.
   await gotoStable(page, '/vanem/halda');
-  for (const tab of ['Pood', 'Õppesisu', 'Harjutused', 'Tegevused']) {
+  for (const tab of ['Pood', 'Õppimine', 'Tegevused']) {
     const chip = page.getByRole('button', { name: tab, exact: true });
     // A tap before hydration does nothing; retry until the tab is picked.
     await expect(async () => {

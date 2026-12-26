@@ -34,8 +34,8 @@ function englishFor(estonian: string) {
 }
 
 async function signInAsParent(page: Page) {
-  // Halda opens on its exercise list; the vocabulary is under Õppesisu.
-  await navigateStable(page, '/vanem/halda?tab=harjutused');
+  // Halda → Õppimine holds both the vocabulary and the exercise list.
+  await navigateStable(page, '/vanem/halda?tab=oppimine');
   const password = page.getByLabel('Sisesta parool');
   if (await password.count() > 0) {
     await password.click();
@@ -46,7 +46,6 @@ async function signInAsParent(page: Page) {
 }
 
 async function openVocabularyAdmin(page: Page) {
-  await page.getByRole('button', { name: 'Õppesisu', exact: true }).click();
   await page.getByRole('button', { name: /Inglise keele sõnavara/ }).click();
 }
 

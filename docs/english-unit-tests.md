@@ -26,7 +26,7 @@ vocabulary unit's words test. Henrik's decisions (20.11.2026):
 The workbook is copyrighted and this repository is public, so **the test
 content is not in the repository**.
 
-- The parent imports it in Vanem → Halda → Õppesisu → *Inglise keele lisatestid*.
+- The parent imports it in Vanem → Halda → Õppimine → *Inglise keele lisatestid*.
 - There is one JSON file per unit and variant. The format is described in the worklog `harjutaja-english-unit-tests/CONTENT_SPEC.md`, and `src/lib/unitTests/validate.ts` is the authority.
 - One bad file blocks the whole import.
 - Re-importing a file updates the variant. Tests already started keep the copy they were started on.

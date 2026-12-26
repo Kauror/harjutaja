@@ -14,6 +14,7 @@ import { KaardimangPlayCard } from '@/app/components/parent/KaardimangPlayCard';
 import { LearningSettingsPanel } from '@/app/components/parent/LearningSettingsPanel';
 import { LibraryPanel } from '@/app/components/parent/LibraryPanel';
 import { ParentAccordionSection } from '@/app/components/parent/ParentAccordionSection';
+import { ParentFold } from '@/app/components/parent/ParentParts';
 import { RewardsPanel } from '@/app/components/parent/RewardsPanel';
 import { SchoolPanel, TimetableSyncNotice } from '@/app/components/parent/SchoolPanel';
 import { ClientErrorsNotice } from '@/app/components/parent/ClientErrorsNotice';
@@ -37,8 +38,8 @@ const KaardimangPanel = dynamic(() => import('@/app/components/kaardimang/Kaardi
 const KorrutusmangPanel = dynamic(() => import('@/app/components/korrutusmang/KorrutusmangParentPanel'), { loading: loadingPanel });
 const OfflineReadiness = dynamic(() => import('@/app/components/offline/OfflineReadiness').then((module) => module.OfflineReadiness), { loading: loadingPanel });
 
-type ParentSectionId = 'stars' | 'weekly' | 'school' | 'offline' | 'notice' | 'learning' | 'vocabulary' | 'unitTests' | 'textbook' | 'kaardimang' | 'korrutusmang' | 'games' | 'password' | 'device' | 'rewards' | 'history' | 'eluka' | 'worksheet' | 'year';
-type CountedSection = 'library' | 'textbook' | 'tasks' | 'store' | 'rewards' | 'history' | 'games';
+type ParentSectionId = 'stars' | 'weekly' | 'school' | 'offline' | 'notice' | 'vocabulary' | 'unitTests' | 'textbook' | 'kaardimang' | 'korrutusmang' | 'games' | 'password' | 'device' | 'rewards' | 'history' | 'eluka' | 'worksheet' | 'year';
+type CountedSection = 'library' | 'textbook' | 'tasks' | 'store' | 'history' | 'games';
 
 // What a section header says before its panel has loaded its own data; the
 // panel replaces it with a count once it has one.
@@ -47,9 +48,8 @@ const DEFAULT_SUMMARIES: Record<CountedSection, string> = {
   textbook: 'Avaldamine, edenemine ja eelvaade',
   tasks: 'Laste igapäevased tegevused',
   store: 'Poe esemed ja ostud',
-  rewards: 'Kuu võistlus ja seeria auhinnad',
   history: 'Tulemuste peitmine',
-  games: 'Punktid ja Nuputamine'
+  games: 'Mida lapsed mängudest näevad'
 };
 
 const TAB_LINKS: Array<{ view: ParentView; href: string; label: string }> = [
@@ -83,7 +83,7 @@ function ParentHubView({ view, tab }: { view: ParentView; tab?: ParentHaldaTab }
   const [summaries, setSummaries] = useState<Record<CountedSection, string>>(DEFAULT_SUMMARIES);
   const reportSummary = useMemo(() => {
     const report = (section: CountedSection) => (summary: string) => setSummaries((current) => (current[section] === summary ? current : { ...current, [section]: summary }));
-    return { library: report('library'), textbook: report('textbook'), tasks: report('tasks'), store: report('store'), rewards: report('rewards'), history: report('history'), games: report('games') };
+    return { library: report('library'), textbook: report('textbook'), tasks: report('tasks'), store: report('store'), history: report('history'), games: report('games') };
   }, []);
   const [haldaTab, setHaldaTab] = useState<ParentHaldaTab>(tab ?? 'tegevused');
   // A tab, once shown, stays mounted so a half-filled form survives a switch.
@@ -115,8 +115,8 @@ function ParentHubView({ view, tab }: { view: ParentView; tab?: ParentHaldaTab }
   const header = view === 'tana'
     ? <ParentTop title='Täna' note={todayHeading()} action={exit} />
     : view === 'halda'
-      ? <ParentTop title='Halda' note='Tegevused, pood ja õppesisu' action={canAdd ? <button type='button' className='pv-top-act' aria-expanded={adding} onClick={() => setAdding((current) => !current)}>{adding ? 'Sulge' : '+ Lisa'}</button> : null} />
-      : <ParentTop title='Seaded' note='Muudatused kehtivad kohe mõlemale lapsele' action={exit} />;
+      ? <ParentTop title='Halda' note='Tegevused, pood ja õppimine' action={canAdd ? <button type='button' className='pv-top-act' aria-expanded={adding} onClick={() => setAdding((current) => !current)}>{adding ? 'Sulge' : '+ Lisa'}</button> : null} />
+      : <ParentTop title='Seaded' note='Muudatused kehtivad kohe' action={exit} />;
 
   return (
     <section className='parent-hub pv-page' data-view={view}>
@@ -164,9 +164,9 @@ function ParentHubView({ view, tab }: { view: ParentView; tab?: ParentHaldaTab }
               <ParentAccordionSection title='Prinditav tööleht' summary='Ülesanded paberil, nõrgemad teemad' {...section('worksheet')}>
                 <p className='pv-hint'>Üks leht lapse kõige nõrgematest teemadest, vastused teisel lehel. Inglise keele sõnad saab printida õppetüki kaupa. Tähti selle eest ei saa.</p>
                 <div className='pv-btns'>
-                  <Link className='pv-btn' data-k='ok' href='/vanem/tooleht/kaspar'>Kaspari tööleht</Link>
-                  <Link className='pv-btn' data-k='ok' href='/vanem/tooleht/janne'>Janne tööleht</Link>
-                  <Link className='pv-btn' data-k='ok' href='/vanem/tooleht/kaspar/sonad'>Kaspari inglise keele sõnad</Link>
+                  <Link className='pv-btn' data-k='no' href='/vanem/tooleht/kaspar'>Kaspari tööleht</Link>
+                  <Link className='pv-btn' data-k='no' href='/vanem/tooleht/janne'>Janne tööleht</Link>
+                  <Link className='pv-btn' data-k='no' href='/vanem/tooleht/kaspar/sonad'>Kaspari inglise keele sõnad</Link>
                 </div>
               </ParentAccordionSection>
             </div>
@@ -186,7 +186,7 @@ function ParentHubView({ view, tab }: { view: ParentView; tab?: ParentHaldaTab }
             <HaldaTab id='pood' current={haldaTab} seen={seenTabs}>
               <StorePanel onSummary={reportSummary.store} adding={adding && haldaTab === 'pood'} onAddDone={() => setAdding(false)} />
             </HaldaTab>
-            <HaldaTab id='sisu' current={haldaTab} seen={seenTabs}>
+            <HaldaTab id='oppimine' current={haldaTab} seen={seenTabs}>
               <div className='pv-card pv-list-card'>
                 <ParentAccordionSection title='Loodusõpetuse õppetükid' summary={summaries.textbook} {...section('textbook')} keepMounted>
                   <TextbookPanel onSummary={reportSummary.textbook} />
@@ -197,15 +197,17 @@ function ParentHubView({ view, tab }: { view: ParentView; tab?: ParentHaldaTab }
                 <ParentAccordionSection title='Inglise keele kontrolltööd' summary='Õpiku kontrolltööd A/B, import ja eelvaade' {...section('unitTests')}>
                   <UnitTestsPanel />
                 </ParentAccordionSection>
-                <ParentAccordionSection title='Kaardimäng' summary='Perevõistlus, tasemed, mängi ise, eelvaade' {...section('kaardimang')}>
+                <ParentAccordionSection title='Kaardimäng' summary='Perevõistlus, tasemed, eelvaade' {...section('kaardimang')}>
                   <KaardimangPanel />
                 </ParentAccordionSection>
                 <ParentAccordionSection title='Korrutusmäng' summary='Mänguaeg, auhinnad, laste tehted' {...section('korrutusmang')}>
                   <KorrutusmangPanel />
                 </ParentAccordionSection>
+                {/* What the children see of the games is switched next to the other content (KO 26.12). */}
+                <ParentAccordionSection title='Punktid ja Nuputamine' summary={summaries.games} {...section('games')} keepMounted>
+                  <GamesSettingsPanel onSummary={reportSummary.games} />
+                </ParentAccordionSection>
               </div>
-            </HaldaTab>
-            <HaldaTab id='harjutused' current={haldaTab} seen={seenTabs}>
               <LibraryPanel onSummary={reportSummary.library} />
             </HaldaTab>
           </>
@@ -214,16 +216,12 @@ function ParentHubView({ view, tab }: { view: ParentView; tab?: ParentHaldaTab }
         {view === 'seaded' && (
           <>
             <div className='pv-card pv-list-card'>
-              {/* The games are not exercises (KO 19.12): what the children see
-                  of Punktid and Nuputamine is switched here. */}
-              <ParentAccordionSection title='Mängud lastele' summary={summaries.games} {...section('games')} keepMounted>
-                <GamesSettingsPanel onSummary={reportSummary.games} />
-              </ParentAccordionSection>
-              <ParentAccordionSection title='Tähed harjutuste eest' summary='Harjutuste tähtede reeglid' {...section('learning')} keepMounted>
-                <LearningSettingsPanel />
-              </ParentAccordionSection>
-              <ParentAccordionSection title='Auhinnad' summary={summaries.rewards} {...section('rewards')} keepMounted>
-                <RewardsPanel onSummary={reportSummary.rewards} />
+              {/* Every star rule in one place, one topic per row (KO 26.12). */}
+              <ParentAccordionSection title='Tähed ja auhinnad' summary='Harjutused, kuu võistlus, ühine eesmärk, õpiseeria' {...section('rewards')} keepMounted>
+                <ParentFold title='⭐ Tähed harjutuste eest' summary='Harjutuse väärtus, päevane piir, seeriaboonus'>
+                  <LearningSettingsPanel />
+                </ParentFold>
+                <RewardsPanel />
               </ParentAccordionSection>
               <ParentAccordionSection title='Teade laste avalehel' summary='Tekst laste avalehel' {...section('notice')}>
                 <ParentNoticePanel request={api.request} onError={api.setError} onNotice={api.setNotice} />
@@ -236,7 +234,7 @@ function ParentHubView({ view, tab }: { view: ParentView; tab?: ParentHaldaTab }
               </ParentAccordionSection>
               <ParentAccordionSection title='Eluka demo' summary='Lemmiklooma toa proov, ainult vanemale' {...section('eluka')}>
                 <p className='pv-hint'>Kaspari ja Janne lemmiklooma tuba enne avamist lastele. Midagi ei salvestata.</p>
-                <Link className='pv-km-play' href='/vanem/eluka-demo'>Ava Eluka demo</Link>
+                <Link className='pv-btn' data-k='no' href='/vanem/eluka-demo'>Ava Eluka demo</Link>
               </ParentAccordionSection>
               <ParentAccordionSection title='See seade' summary='Kelle telefon see on' {...section('device')}>
                 <DeviceBindingPanel />

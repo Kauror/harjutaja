@@ -56,6 +56,7 @@ export function StarsPanel() {
       <div className='parent-adjust-grid'>
         <div className='parent-adjust-block'>
           <h3>⭐ Tähed</h3>
+          <div className='parent-adjust-rows'>
           {LEARNERS.map((child) => (
             <div key={child} className='parent-adjust-row' data-accent={learnerAccent(child)}>
               <span className='parent-adjust-name'>{learnerLabel(child)}</span>
@@ -66,9 +67,11 @@ export function StarsPanel() {
               </div>
             </div>
           ))}
+          </div>
         </div>
         <div className='parent-adjust-block'>
           <h3>🏆 Karikad</h3>
+          <div className='parent-adjust-rows'>
           {LEARNERS.map((child) => (
             <div key={child} className='parent-adjust-row' data-accent={learnerAccent(child)}>
               <span className='parent-adjust-name'>{learnerLabel(child)}</span>
@@ -79,10 +82,11 @@ export function StarsPanel() {
               </div>
             </div>
           ))}
+          </div>
         </div>
         <div className='parent-adjust-block'>
           <h3>❄️ Külmutused</h3>
-          <p className='parent-adjust-hint'>Üks vahele jäänud päev ei katkesta õpiseeriat. Laps ostab ise {streakFreezes?.kaspar.price ?? 10} tähe eest — anna tasuta siis, kui päev jäi ära haiguse või reisi tõttu.</p>
+          <div className='parent-adjust-rows'>
           {LEARNERS.map((child) => {
             const state = streakFreezes?.[child];
             return (
@@ -101,8 +105,10 @@ export function StarsPanel() {
               </div>
             );
           })}
+          </div>
         </div>
       </div>
+      <p className='pv-hint'>Külmutus hoiab õpiseeria alles, kui üks päev jääb vahele. Laps ostab selle ise {streakFreezes?.kaspar.price ?? 10} tähe eest. Anna tasuta siis, kui põhjus oli haigus või reis.</p>
     </section>
   );
 }

@@ -127,6 +127,8 @@ function UnitRow({ course, unit, onChanged }: { course: ParentCourseView; unit: 
   const [problems, setProblems] = useState<ValidationIssue[] | null>(null);
   const [detail, setDetail] = useState<ParentUnitDetailResponse | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const waiting = course.waitingForPublish?.unitId === unit.unitId;
   const chip = validityChip(unit);
   const pages = pagesLabel(unit.pages);
   const issueCount = unit.validation.errors.length + unit.validation.warnings.length;
@@ -166,19 +168,25 @@ function UnitRow({ course, unit, onChanged }: { course: ParentCourseView; unit: 
   };
 
   return (
-    <article className='tb-admin-unit' data-unit-id={unit.unitId} data-content-status={unit.contentStatus} data-waiting={course.waitingForPublish?.unitId === unit.unitId ? 'true' : undefined}>
-      <div className='tb-admin-unit-head'>
-        <strong>{unit.number}. {unit.title}</strong>
+    <article className='tb-admin-unit' data-unit-id={unit.unitId} data-content-status={unit.contentStatus} data-waiting={waiting ? 'true' : undefined}>
+      <button type='button' className='tb-admin-unit-toggle' aria-expanded={open} onClick={() => setOpen((current) => !current)}>
+        <span className='tb-admin-unit-name'>
+          <strong>{unit.number}. {unit.title}</strong>
+          <small>{waiting ? 'Laps ootab seda' : unit.progress.map((progress) => `${LEARNER_NAMES[progress.learner] ?? progress.learner}: ${progress.statusLabel}`).join(' · ') || pages || 'Näidis'}</small>
+        </span>
         <span className='tb-admin-chips'>
-          <span className='tb-admin-chip' data-tone={chip.tone}>{chip.text}</span>
+          {chip.tone === 'good' ? null : <span className='tb-admin-chip' data-tone={chip.tone}>{chip.text}</span>}
           {!course.previewOnly ? <span className='tb-admin-chip' data-tone={unit.published ? 'good' : 'muted'}>{unit.published ? 'Avaldatud' : 'Avaldamata'}</span> : null}
           {unit.manualUnlock ? <span className='tb-admin-chip' data-tone='warn'>Käsitsi avatud</span> : null}
         </span>
-      </div>
+        <span className='pv-caret' aria-hidden>▾</span>
+      </button>
+
+      {open ? <div className='tb-admin-unit-body'>
       <p className='tb-admin-meta'>
-        {[pages ? `Õpik ${pages}` : '', unit.pages?.note ?? '', `sisu versioon ${unit.contentVersion}`, unit.publishedAt && unit.published ? `avaldatud ${formatDate(unit.publishedAt)}` : ''].filter(Boolean).join(' · ')}
+        {[chip.text, pages ? `Õpik ${pages}` : '', unit.pages?.note ?? '', `sisu versioon ${unit.contentVersion}`, unit.publishedAt && unit.published ? `avaldatud ${formatDate(unit.publishedAt)}` : ''].filter(Boolean).join(' · ')}
       </p>
-      {course.waitingForPublish?.unitId === unit.unitId ? <p className='tb-admin-waiting'>Laps on kõik avaldatud õppetükid läbinud ja ootab seda.</p> : null}
+      {waiting ? <p className='tb-admin-waiting'>Laps on kõik avaldatud õppetükid läbinud ja ootab seda.</p> : null}
 
       <div className='tb-admin-actions'>
         {!course.previewOnly ? (
@@ -210,6 +218,7 @@ function UnitRow({ course, unit, onChanged }: { course: ParentCourseView; unit: 
       {unit.progress.length > 0 ? unit.progress.map((progress) => <ProgressBlock key={progress.learner} progress={progress} />) : null}
 
       {detailOpen ? (detail ? <UnitQuestions detail={detail} /> : <p className='tb-muted'>Laadin…</p>) : null}
+      </div> : null}
     </article>
   );
 }
@@ -280,7 +289,7 @@ export function TextbookPanel({ onSummary }: { onSummary?: (summary: string) => 
 
   return (
     <div className='tb-admin'>
-      <p className='tb-muted'>Mustandit ei saa avaldada. Enne avaldamist vaata õppetükk eelvaates läbi – eelvaade ei muuda laste andmeid.</p>
+      <p className='tb-muted'>Vaata õppetükk enne avaldamist eelvaates läbi. Eelvaade ei muuda laste andmeid. Mustandit avaldada ei saa.</p>
       {overview.courses.map((course) => (
         <section key={course.courseId} className='tb-admin-course' data-course-id={course.courseId} aria-labelledby={`tb-admin-${course.courseId}`}>
           <div className='tb-admin-unit-head'>

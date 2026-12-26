@@ -22,10 +22,10 @@ const WINDOW_DAYS = 7;
 
 // Sum of stars a child gained over the window: every positive ledger entry
 // (exercises, bonuses, gifts received, parent top-ups). Spending and gifts sent
-// are negative and therefore excluded.
+// are negative and therefore excluded; so is a refused purchase's refund.
 // Bucketed by the day each row was written (createdAt), as it always was.
 function starsEarnedInWindow(learner: Learner, from: string, to: string) {
-  return ledgerRowsForAppDays(learner, from, to).reduce((total, row) => (row.amount > 0 ? total + row.amount : total), 0);
+  return ledgerRowsForAppDays(learner, from, to).reduce((total, row) => (row.amount > 0 && row.source !== 'store_refund' ? total + row.amount : total), 0);
 }
 
 // A rolling 7-day recap for the parent hub: how much each child practised, how

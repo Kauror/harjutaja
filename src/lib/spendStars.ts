@@ -41,6 +41,8 @@ export type StarSpend = {
     visibility: string;
     stockType: string;
     metadata: unknown;
+    // The purchase waits for a parent's yes (lib/purchaseApproval.ts).
+    needsApproval?: boolean;
   };
 };
 
@@ -84,8 +86,8 @@ export function spendStars<R>(options: {
 
     const purchaseId = Number(db.prepare(`
       INSERT INTO store_purchases (storeItemId, learner, titleSnapshot, descriptionSnapshot, priceSnapshot,
-        visibilitySnapshot, stockTypeSnapshot, purchasedAt, ledgerEntryId, balanceAfterPurchase, metadataJson, clientPurchaseId)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        visibilitySnapshot, stockTypeSnapshot, purchasedAt, ledgerEntryId, balanceAfterPurchase, metadataJson, clientPurchaseId, approvalStatus)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       spend.purchase.storeItemId,
       learner,
@@ -98,7 +100,8 @@ export function spendStars<R>(options: {
       ledgerEntryId,
       balanceAfter,
       JSON.stringify(spend.purchase.metadata),
-      clientPurchaseId
+      clientPurchaseId,
+      spend.purchase.needsApproval ? 'pending' : null
     ).lastInsertRowid);
 
     if (spend.ledger.linkToPurchase) db.prepare('UPDATE point_ledger SET sourceId = ? WHERE id = ?').run(purchaseId, ledgerEntryId);

@@ -3,6 +3,7 @@ import { appDayTextBracket, notDatePrefixed } from '@/lib/appDayWindow';
 import { calendarDateEt } from '@/lib/formatDate';
 import { formatStars } from '@/lib/formatStars';
 import { isStickerAlbumEnabled, stickerAlbumSwitches } from '@/lib/stickerAlbum';
+import { notifyParentsPurchase } from '@/lib/server/push/parentNotices';
 import { spendStars } from '@/lib/spendStars';
 import { getStreakFreezeState } from '@/lib/streakFreeze';
 import { getBalance, getBalances, isoToAppDate, Learner, nowIso, todayDateString } from '@/lib/tasks';
@@ -50,6 +51,7 @@ export type StorePurchase = {
   ledgerEntryId: number;
   balanceAfterPurchase: number;
   metadataJson: string | null;
+  approvalStatus: 'pending' | 'approved' | 'rejected' | null;
 };
 
 const WEEKDAY_NAMES = ['esmaspäeval', 'teisipäeval', 'kolmapäeval', 'neljapäeval', 'reedel', 'laupäeval', 'pühapäeval'];
@@ -148,6 +150,7 @@ function getDailyUsedForItems(itemIds: readonly number[], date: string): Map<num
   const rows = db.prepare(`
     SELECT storeItemId, purchasedAt, metadataJson FROM store_purchases
     WHERE storeItemId IN (${itemIds.map(() => '?').join(', ')})
+      AND approvalStatus IS NOT 'rejected'
       AND (
         (CASE WHEN json_valid(metadataJson) AND json_type(metadataJson) = 'object' THEN json_type(metadataJson, '$.date') END) = 'text'
           AND (CASE WHEN json_valid(metadataJson) AND json_type(metadataJson) = 'object' THEN json_extract(metadataJson, '$.date') END) = ?
@@ -166,7 +169,7 @@ function isHiddenToday(itemId: number, date: string) {
 }
 
 function oneTimeBought(itemId: number) {
-  return Boolean(db.prepare('SELECT id FROM store_purchases WHERE storeItemId = ? LIMIT 1').get(itemId));
+  return Boolean(db.prepare("SELECT id FROM store_purchases WHERE storeItemId = ? AND approvalStatus IS NOT 'rejected' LIMIT 1").get(itemId));
 }
 
 // What a whole list needs per item, read in two queries instead of one or two
@@ -178,7 +181,7 @@ function storeListContext(date: string): StoreListContext {
   const hidden = db.prepare('SELECT storeItemId FROM store_item_hidden_dates WHERE date = ?').all(date) as Array<{ storeItemId: number }>;
   const bought = db.prepare(`
     SELECT DISTINCT p.storeItemId FROM store_items i JOIN store_purchases p ON p.storeItemId = i.id
-    WHERE i.stockType = 'one_time_global'
+    WHERE i.stockType = 'one_time_global' AND p.approvalStatus IS NOT 'rejected'
   `).all() as Array<{ storeItemId: number }>;
   return { hidden: new Set(hidden.map((row) => row.storeItemId)), boughtOnce: new Set(bought.map((row) => row.storeItemId)) };
 }
@@ -323,6 +326,9 @@ export type StorePurchaseResult = { purchaseId: number; title: string; price: nu
 // on a retry. A retry after a lost response returns the original purchase
 // instead of buying a second time (review C8); the same id used for another
 // item or child is refused.
+//
+// The stars are taken at once and the purchase waits for a parent's yes; a
+// refusal gives the stars back (lib/purchaseApproval.ts).
 export function purchaseStoreItem(learner: Learner, itemId: number, date = todayDateString(), clientPurchaseId: string | null = null): StorePurchaseResult {
   return spendStars({
     learner,
@@ -365,11 +371,16 @@ export function purchaseStoreItem(learner: Learner, itemId: number, date = today
           description: item.description,
           visibility: item.visibility,
           stockType: item.stockType,
-          metadata: { date }
+          metadata: { date },
+          needsApproval: true
         }
       };
     },
-    finish: ({ purchaseId, balanceAfter }, spend): StorePurchaseResult => ({ purchaseId, title: spend.purchase.title, price: spend.price, balanceAfter })
+    // Only a new purchase gets here, not a retry of one already made.
+    finish: ({ purchaseId, balanceAfter }, spend): StorePurchaseResult => {
+      notifyParentsPurchase(learner, purchaseId, spend.purchase.title, spend.price);
+      return { purchaseId, title: spend.purchase.title, price: spend.price, balanceAfter };
+    }
   });
 }
 

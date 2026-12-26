@@ -1,8 +1,10 @@
+import { isLearner } from '@/lib/shared/types';
 import { stmt } from '@/lib/db';
 import { recordDailyLeaderboard } from '@/lib/leaderboard';
 import { ensureCurrentRewardPolicy, REWARD_ENGINE_VERSION } from '@/lib/server/rewards/policy';
 import { applyRewardProjectionV2 } from '@/lib/server/rewards/projection';
 import { scheduleContentRunwayCheck } from '@/lib/server/contentRunwayHook';
+import { notifyParentsHeldStars } from '@/lib/server/push/parentNotices';
 import type { Learner } from '@/lib/tasks';
 
 // The one INSERT INTO attempts for protocol-v2 rows (audit 4.12 P3). Every
@@ -70,6 +72,7 @@ export function insertAttemptRow(values: AttemptRowValues): number {
     values.rewardSettlementStatus, values.reviewReasonCode ?? null, values.attemptFingerprint ?? null
   );
   scheduleContentRunwayCheck(values.learner);
+  if (values.rewardSettlementStatus !== 'eligible' && isLearner(values.learner)) notifyParentsHeldStars(values.learner, Number(result.lastInsertRowid));
   return Number(result.lastInsertRowid);
 }
 

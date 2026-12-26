@@ -65,4 +65,11 @@ describe('WebKit navigation noise', () => {
     expect(isWebKitNavigationNoise('TypeError: undefined is not an object', 'webkit')).toBe(false);
     expect(isWebKitNavigationNoise('Fetch API cannot load https://example.com/x due to access control checks.', 'webkit')).toBe(false);
   });
+
+  it('recognises the cancelled hot-reload client, but no other missing chunk', () => {
+    const hmr = 'Unhandled Promise Rejection: ChunkLoadError: Failed to load chunk /_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js from module [turbopack]/browser/dev/hmr-client/hmr-client.ts [app-client]';
+    expect(isWebKitNavigationNoise(hmr, 'webkit')).toBe(true);
+    expect(isWebKitNavigationNoise(hmr, 'chromium')).toBe(false);
+    expect(isWebKitNavigationNoise('ChunkLoadError: Failed to load chunk /_next/static/chunks/src_app_page_1a2b._.js from module [project]/src/app/page.tsx', 'webkit')).toBe(false);
+  });
 });
