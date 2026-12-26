@@ -52,6 +52,7 @@ type PurchaseHistory = {
   titleSnapshot: string;
   priceSnapshot: number;
   purchasedAt: string;
+  approvalStatus?: 'pending' | 'approved' | 'rejected' | null;
 };
 
 // English and Loodusõpetus work that is not a passed test (/api/learning-activity):
@@ -82,7 +83,8 @@ function earnedStars(items: HistoryItem[]) {
   return items.reduce((sum, item) => {
     if (item.kind === 'exercise') return sum + (item.earnedStars ?? 0);
     if (item.kind === 'task') return sum + item.amount;
-    if (item.kind === 'store') return sum - item.priceSnapshot;
+    // A refused purchase gave its stars back.
+    if (item.kind === 'store') return item.approvalStatus === 'rejected' ? sum : sum - item.priceSnapshot;
     return sum;
   }, 0);
 }
@@ -350,12 +352,12 @@ export default function HistoryPage() {
       const amount = h.kind === 'task'
         ? `${h.amount > 0 ? '+' : ''}${formatStars(h.amount)} ⭐`
         : h.kind === 'store'
-          ? `−${h.priceSnapshot} ⭐`
+          ? (h.approvalStatus === 'rejected' ? '0 ⭐' : `−${h.priceSnapshot} ⭐`)
           : h.kind === 'exercise' && typeof h.earnedStars === 'number' ? `+${formatStars(h.earnedStars)} ⭐` : '';
       const isPending = isExercise && (h as ExerciseHistory).pending === true;
       const rewardNote = isExercise ? rewardStatusMessage((h as ExerciseHistory).rewardSettlementStatus) : null;
       const localStatus = isExercise ? (h as ExerciseHistory).localStatus : undefined;
-      const status = localStatus === 'rejected' ? 'Sünkroonimine lükati tagasi — vajab parandust või uuendust.' : localStatus === 'needs_review' ? 'Tulemus ootab vanema ülevaatust.' : isPending ? 'Ootab sünkroonimist' : rewardNote ? rewardNote : h.kind === 'task' && h.source === 'manual_adjustment' && meta.reason ? `Põhjus: ${meta.reason}` : h.kind === 'task' && firstCompleter ? 'esimene tegija' : h.kind === 'store' ? 'pood' : '';
+      const status = localStatus === 'rejected' ? 'Sünkroonimine lükati tagasi — vajab parandust või uuendust.' : localStatus === 'needs_review' ? 'Tulemus ootab vanema ülevaatust.' : isPending ? 'Ootab sünkroonimist' : rewardNote ? rewardNote : h.kind === 'task' && h.source === 'manual_adjustment' && meta.reason ? `Põhjus: ${meta.reason}` : h.kind === 'task' && firstCompleter ? 'esimene tegija' : h.kind === 'store' ? (h.approvalStatus === 'pending' ? 'pood · ootab vanema kinnitust' : h.approvalStatus === 'rejected' ? 'pood · vanem lükkas tagasi, tähed tagasi' : 'pood') : '';
       const metaLine = [time, isExercise ? `${h.score}/${h.questionCount}` : '', h.kind === 'activity' ? h.detail : '', status].filter(Boolean).join(' · ');
       const body = (
         <>

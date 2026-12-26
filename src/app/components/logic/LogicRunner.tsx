@@ -73,7 +73,7 @@ const SHELL_CLASS = 'np-shell';
 export default function LogicRunner({ learner, preview = false }: { learner: Learner; preview?: boolean }) {
   const exerciseId = logicExerciseId(learner);
   const runnerId = logicRunnerId(learner);
-  const homeHref = preview ? '/vanem/halda?tab=sisu' : `/${learner}`;
+  const homeHref = preview ? '/vanem/halda?tab=oppimine' : `/${learner}`;
   const backLabel = preview ? '← Vanema ala' : '← Harjutused';
   const router = useRouter();
 

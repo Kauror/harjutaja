@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { ParentSwitch } from './ParentParts';
 import { useParentApi } from './useParentApi';
 import { CHILD_PROFILES } from '@/lib/profiles';
 import { PushNotificationsPanel } from './PushNotificationsPanel';
@@ -162,14 +163,12 @@ export function DeviceBindingPanel() {
         )}
       </div>
 
-      <label className='parent-checkbox'>
-        <input
-          type='checkbox'
-          checked={state.required}
-          onChange={(event) => void save({ required: event.target.checked }, event.target.checked ? 'Sidumata seadmed ei saa enam laste eest midagi muuta.' : 'Sidumata seadmed töötavad nagu varem.')}
-        />
-        <span>Nõua sidumist: sidumata seade ei saa laste eest midagi muuta (lülita sisse, kui kõik telefonid on seotud)</span>
-      </label>
+      <ParentSwitch
+        label='Nõua sidumist'
+        note='Sidumata seade ei saa laste eest midagi muuta. Lülita sisse, kui kõik telefonid on seotud.'
+        checked={state.required}
+        onChange={(required) => void save({ required }, required ? 'Sidumata seadmed ei saa enam laste eest midagi muuta.' : 'Sidumata seadmed töötavad nagu varem.')}
+      />
     </section>
   );
 }

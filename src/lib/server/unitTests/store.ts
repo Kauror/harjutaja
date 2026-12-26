@@ -457,7 +457,7 @@ export function saveUnitTestAnswers(learner: Learner, attemptId: string, input: 
     const view = childView(attemptFor(learner, attemptId));
     // Handed in: it now waits for the parent's marking. Queued, so it is sent
     // only after this transaction has stored it.
-    notifyParentsUnitTest(learner, `Kontrolltöö (${view.unitLabel})`);
+    notifyParentsUnitTest(learner, row.id, `Kontrolltöö (${view.unitLabel})`);
     return view;
   })();
 }

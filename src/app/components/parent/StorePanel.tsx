@@ -6,6 +6,7 @@ import { itemWord } from '@/lib/history';
 import { learnerLabel, parseWeekdays, STOCK_LABELS, timeLabel, VISIBILITY_LABELS, WEEKDAYS } from './format';
 import { failureMessage, jsonInit } from './parentApi';
 import type { Learner, StoreDashboard, StoreItem, StoreStockType, StoreVisibility } from './types';
+import { ParentFold, ParentSwitch } from './ParentParts';
 import { useParentApi, useParentResource, useParentSaving } from './useParentApi';
 
 const emptyStoreForm = {
@@ -133,6 +134,8 @@ export function StorePanel({ onSummary, adding = false, onAddDone }: { onSummary
     onAddDone?.();
   };
 
+  const lastPurchase = store?.purchases[0];
+
   return (
     <>
       {(adding || editingStoreId) && <section className='parent-card pv-card' aria-label={editingStoreId ? 'Muuda poe eset' : 'Uus poe ese'}>
@@ -147,7 +150,7 @@ export function StorePanel({ onSummary, adding = false, onAddDone }: { onSummary
             {storeForm.stockType === 'daily_stock' && <label><span>Päevas saadaval</span><input type='number' min={1} value={storeForm.dailyStockLimit} onChange={(event) => setStoreForm({ ...storeForm, dailyStockLimit: Number(event.target.value) })} /></label>}
             <label><span>Saadaval alates</span><input type='date' value={storeForm.availableFrom} onChange={(event) => setStoreForm({ ...storeForm, availableFrom: event.target.value })} /></label>
             <label><span>Saadaval kuni</span><input type='date' value={storeForm.availableUntil} onChange={(event) => setStoreForm({ ...storeForm, availableUntil: event.target.value })} /></label>
-            <label className='parent-checkbox'><input type='checkbox' checked={storeForm.isActive} onChange={(event) => setStoreForm({ ...storeForm, isActive: event.target.checked })} /> Aktiivne</label>
+            <ParentSwitch label='Aktiivne' checked={storeForm.isActive} onChange={(isActive) => setStoreForm({ ...storeForm, isActive })} />
             <div className='weekday-picker'>
               <span>Nädalapäevad</span>
               {WEEKDAYS.map((day) => <button type='button' key={day.id} className={storeForm.availableWeekdays.includes(day.id) ? 'filter-chip active' : 'filter-chip'} onClick={() => setStoreForm((prev) => ({ ...prev, availableWeekdays: prev.availableWeekdays.includes(day.id) ? prev.availableWeekdays.filter((x) => x !== day.id) : [...prev.availableWeekdays, day.id] }))}>{day.label}</button>)}
@@ -185,33 +188,28 @@ export function StorePanel({ onSummary, adding = false, onAddDone }: { onSummary
       </section>
       <section className='parent-card pv-card' aria-label='Kleepsualbum'>
         <h3>Kleepsualbum</h3>
-        <p className='pv-hint'>Välja lülitatud album kaob lapse poest ja avalehelt ning kleepse osta ei saa. Ostetud kleepsud jäävad alles.</p>
+        <p className='pv-hint'>Välja lülitatult ei saa laps albumit näha ega kleepse osta. Ostetud kleepsud jäävad alles.</p>
         <div className='parent-form'>
           {(['kaspar', 'janne'] as const).map((learner) => (
-            <label key={learner} className='parent-checkbox'>
-              <input
-                type='checkbox'
-                checked={store?.stickerAlbum?.[learner] ?? true}
-                disabled={!store}
-                onChange={(event) => void setAlbum(learner, event.target.checked)}
-              /> {learnerLabel(learner)}: album sees
-            </label>
+            <ParentSwitch key={learner} label={`${learnerLabel(learner)}: album sees`} checked={store?.stickerAlbum?.[learner] ?? true} disabled={!store} onChange={(on) => void setAlbum(learner, on)} />
           ))}
         </div>
       </section>
-      <section className='parent-card pv-card' aria-label='Ostud'>
-        <h3>Ostud</h3>
+      {/* Up to 100 purchases and nothing to do with them, so the list stays closed (KO 26.12). */}
+      <section className='parent-card pv-card pv-fold-card' aria-label='Ostud'>
+        <ParentFold title='Ostud' summary={!store ? undefined : lastPurchase ? `Viimane: ${learnerLabel(lastPurchase.learner)}, ${lastPurchase.titleSnapshot}` : 'Oste veel ei ole.'}>
         <div className='stock-list'>
           {(store?.purchases ?? []).map((purchase) => (
             <div key={purchase.id} className='stock-row'>
               <div className='stock-info'>
                 <strong>{learnerLabel(purchase.learner)} · {purchase.titleSnapshot}</strong>
-                <span>-{purchase.priceSnapshot} ⭐ · {timeLabel(purchase.purchasedAt)}</span>
+                <span>-{purchase.priceSnapshot} ⭐ · {timeLabel(purchase.purchasedAt)}{purchase.approvalStatus === 'pending' && ' · ootab kinnitust'}{purchase.approvalStatus === 'rejected' && ' · tagasi lükatud, tähed tagasi'}</span>
               </div>
             </div>
           ))}
-          {store && store.purchases.length === 0 && <p>Oste veel ei ole.</p>}
+          {store && store.purchases.length === 0 && <p>Siia tulevad laste ostud poest.</p>}
         </div>
+        </ParentFold>
       </section>
     </>
   );

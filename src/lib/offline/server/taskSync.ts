@@ -230,6 +230,6 @@ export function applyOfflineTaskAction(action: OfflineTaskActionPayload): TaskAc
   const outcome = process(action, action.learner);
   persist(action, outcome.status, outcome.reasonCode, outcome.serverState, outcome.snapshot);
   // A chore that now waits in the parent's review list: tell the parent's devices.
-  if (outcome.status === 'needs_review') notifyParentsChoreReview(action.learner, outcome.snapshot?.title ?? action.snapshot?.title ?? 'tegevus');
+  if (outcome.status === 'needs_review') notifyParentsChoreReview(action.learner, action.clientActionId, outcome.snapshot?.title ?? action.snapshot?.title ?? 'tegevus');
   return { clientActionId: action.clientActionId, status: outcome.status, reasonCode: outcome.reasonCode, message: outcome.message, serverState: outcome.serverState };
 }

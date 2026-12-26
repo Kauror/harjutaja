@@ -9,12 +9,13 @@ import type { LearningExerciseStatus } from '@/lib/shared/types';
 import { exercisesFrom, libraryStatusNotice } from './library';
 import { failureMessage, jsonInit } from './parentApi';
 import type { LearningExercise, Learner } from './types';
+import { ParentSwitch } from './ParentParts';
 import { useParentApi, useParentResource } from './useParentApi';
 
-// Seaded → "Mängud lastele" (KO 19.12): the games are not exercises, so what
+// Halda → Õppimine → "Punktid ja Nuputamine" (KO 19.12, moved here 26.12): the games are not exercises, so what
 // the children see of them is switched here. Punktid has one switch for both
 // children. Nuputamine has one per child: on keeps it on the child's exercise
-// page every day (permanent), off hides it; it no longer appears in Halda's
+// page every day (permanent), off hides it; it does not appear in the
 // exercise library.
 
 export function isGameExercise(exercise: Pick<LearningExercise, 'subject'>) {
@@ -80,13 +81,7 @@ export function GamesSettingsPanel({ onSummary }: { onSummary: (summary: string)
     <section className='parent-card pv-games'>
       <div className='pv-games-block'>
         <h3>Punktid</h3>
-        <label className='pk-kids-switch'>
-          <input type='checkbox' role='switch' checked={punktidOpen === true} disabled={punktidOpen === null || saving !== '' || !online} onChange={(event) => void togglePunktid(event.target.checked)} />
-          <span>
-            <strong>Näita lastele</strong>
-            <small>{punktidOpen ? 'Kaspar ja Janne näevad avalehe nurgas Punktide nuppu ja saavad mängida.' : 'Lapsed Punkte ei näe. Vanemad saavad mängida Täna vaatest.'}</small>
-          </span>
-        </label>
+        <ParentSwitch label='Näita lastele' note={punktidOpen ? 'Kaspar ja Janne näevad avalehe nurgas Punktide nuppu ja saavad mängida.' : 'Lapsed Punkte ei näe. Vanemad saavad mängida Täna vaatest.'} checked={punktidOpen === true} disabled={punktidOpen === null || saving !== '' || !online} onChange={(open) => void togglePunktid(open)} />
       </div>
 
       <div className='pv-games-block'>
@@ -94,19 +89,20 @@ export function GamesSettingsPanel({ onSummary }: { onSummary: (summary: string)
         {(['kaspar', 'janne'] as const).map((learner) => {
           const status = logicStatus(learner);
           return (
-            <label key={learner} className='pk-kids-switch'>
-              <input type='checkbox' role='switch' checked={status !== null && status !== 'hidden'} disabled={status === null || saving !== '' || !online} onChange={(event) => void toggleLogic(learner, event.target.checked)} />
-              <span>
-                <strong>Näita {learner === 'kaspar' ? 'Kasparile' : 'Jannele'}</strong>
-                <small>{learner === 'kaspar' ? '4. klassi tase: sudoku, siili teekond ja mõistatused.' : '1. klassi tase: mustrid, siili teekond, kaalud, arvumüür ja mõistatused.'}</small>
-              </span>
-            </label>
+            <ParentSwitch
+              key={learner}
+              label={`Näita ${learner === 'kaspar' ? 'Kasparile' : 'Jannele'}`}
+              note={learner === 'kaspar' ? '4. klassi tase: sudoku, siili teekond ja mõistatused.' : '1. klassi tase: mustrid, siili teekond, kaalud, arvumüür ja mõistatused.'}
+              checked={status !== null && status !== 'hidden'}
+              disabled={status === null || saving !== '' || !online}
+              onChange={(on) => void toggleLogic(learner, on)}
+            />
           );
         })}
         <p className='pv-hint'>Proovi ülesandeid enne ise. Midagi ei salvestata ja tähti ei anta.</p>
-        <div className='pv-np-links'>
-          <Link className='pv-km-play' href='/vanem/nuputamine/janne'><strong>Proovi Janne omi</strong><small>1. klassi tase</small></Link>
-          <Link className='pv-km-play' href='/vanem/nuputamine/kaspar'><strong>Proovi Kaspari omi</strong><small>4. klassi tase</small></Link>
+        <div className='pv-btns'>
+          <Link className='pv-btn' data-k='no' href='/vanem/nuputamine/kaspar'>Proovi Kaspari omi</Link>
+          <Link className='pv-btn' data-k='no' href='/vanem/nuputamine/janne'>Proovi Janne omi</Link>
         </div>
       </div>
     </section>

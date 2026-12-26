@@ -34,6 +34,7 @@ import { migration as m32 } from '@/lib/migrations/32_punktid_board_60';
 import { migration as m33 } from '@/lib/migrations/33_punktid_end_offer';
 import { migration as m34 } from '@/lib/migrations/34_arvutusmang_facts';
 import { migration as m35 } from '@/lib/migrations/35_punktid_mark';
+import { migration as m36 } from '@/lib/migrations/36_store_purchase_approval';
 
 // Every schema migration, in the order they run. A migration is never edited
 // once shipped: its id, name and checksumSource are checked against every
@@ -73,7 +74,8 @@ export const migrations: Migration[] = [
   m32,
   m33,
   m34,
-  m35
+  m35,
+  m36
 ];
 
 export type { DatabaseConnection, Migration } from '@/lib/migrations/helpers';

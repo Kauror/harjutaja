@@ -12,7 +12,7 @@ const PARENTS: PunktidPlayer[] = ['henrik', 'eneli'];
 // for Eneli, each opening the game menu already in that parent's seat. The
 // red number is how many games wait for that parent's move. One row
 // with small buttons, the same as Kaardimäng's row (KO 25.12). Whether the
-// children see Punktid is switched under Seaded → Mängud lastele.
+// children see Punktid is switched under Halda → Õppimine → Punktid ja Nuputamine.
 export default function PunktidParentCard() {
   const [counts, setCounts] = useState<Partial<Record<PunktidPlayer, number>>>({});
 

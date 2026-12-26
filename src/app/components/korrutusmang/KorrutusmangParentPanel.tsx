@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { KmFactLevelName, KmParentOverview, KmParentSettings } from '@/lib/korrutusmang/types';
 import { factKey } from '@/lib/korrutusmang/facts';
+import { ParentFold } from '@/app/components/parent/ParentParts';
 import KmFactGrid from './KmFactGrid';
 import KmParentStats from './KmParentStats';
 import { parentKorrutusmangClient } from './korrutusmangClient';
@@ -57,7 +58,7 @@ export default function KorrutusmangParentPanel() {
 
   return (
     <div className='kmg-parent'>
-      <p className='pv-hint'>Korrutusmängu ja Janne Arvutusmängu saab lapsele näidata või peita lehel Harjutused, nagu teisigi harjutusi. Voorude eest saab tähti tavareeglite järgi.</p>
+      <p className='pv-hint'>Korrutusmängu ja Janne Arvutusmängu saab lapsele näidata või peita allpool harjutuste nimekirjas. Voorude eest saab tähti tavareeglite järgi.</p>
       {message ? <p role='status'>{message}</p> : null}
       <div className='pv-chips' role='group' aria-label='Kelle mängu näidata'>
         {data.children.map((child) => (
@@ -73,9 +74,11 @@ export default function KorrutusmangParentPanel() {
             {selected.rank.level}. {selected.rank.title} · 👑 {selected.crowns} · {selected.levelsDone} {selected.levelsDone === 1 ? 'tase' : 'taset'} läbitud · {selected.learnt} {selected.learnt === 1 ? 'tehe' : 'tehet'} selge
           </p>
           <KmParentStats name={selected.name} stats={selected.stats} />
-          <div className='kmg-parent-grid'>
-            <KmFactGrid facts={facts} caption={`${selected.name}: tehted`} />
-          </div>
+          <ParentFold title='Tehete tabel' summary='Mis on selge ja mis vajab kordamist'>
+            <div className='kmg-parent-grid'>
+              <KmFactGrid facts={facts} caption={`${selected.name}: tehted`} />
+            </div>
+          </ParentFold>
           {selected.arvutus ? (
             <>
               <h3>Arvutusmäng</h3>
@@ -92,17 +95,18 @@ export default function KorrutusmangParentPanel() {
           ) : null}
         </section>
       ) : null}
-      <form className='parent-form parent-task-form' onSubmit={saveSettings}>
-        <h3>Seaded</h3>
-        {FIELDS.map((field) => (
-          <label key={field.key}>
-            <span>{field.label}</span>
-            <input type='number' inputMode='decimal' min={0} step={field.step} value={draft[field.key] ?? ''} onChange={(event) => setDraft((value) => ({ ...value, [field.key]: event.target.value }))} />
-            <small>{field.hint}</small>
-          </label>
-        ))}
-        <div className='parent-action-row'><button type='submit'>Salvesta seaded</button></div>
-      </form>
+      <ParentFold title='Auhinnad ja eesmärgid' summary='Tähed valvuri, nädala ja pere eesmärgi eest'>
+        <form className='parent-form parent-task-form' onSubmit={saveSettings}>
+          {FIELDS.map((field) => (
+            <label key={field.key}>
+              <span>{field.label}</span>
+              <input type='number' inputMode='decimal' min={0} step={field.step} value={draft[field.key] ?? ''} onChange={(event) => setDraft((value) => ({ ...value, [field.key]: event.target.value }))} />
+              <small>{field.hint}</small>
+            </label>
+          ))}
+          <div className='parent-action-row'><button type='submit'>Salvesta seaded</button></div>
+        </form>
+      </ParentFold>
     </div>
   );
 }

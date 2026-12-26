@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
+import { PARENT_NOTICE_MESSAGE } from '@/lib/parentAsks';
 
 // Executes scripts/sw-template.js (the source of the generated public/sw.js)
 // against a minimal fake worker global, so its fetch/install handlers can be
@@ -53,13 +54,17 @@ function loadWorker(fetchImpl: (input: string) => Promise<Response>, options: Wo
     async delete(name: string) { return stores.delete(name); }
   };
   const windowClient = { navigate: vi.fn(async () => {}) };
+  const openPage = { postMessage: vi.fn() };
+  const showNotification = vi.fn(async () => {});
   const self = {
     location: { origin: ORIGIN },
     addEventListener: (type: string, listener: (event: unknown) => void) => { listeners[type] = listener; },
     clients: {
       claim: async () => {},
-      get: async (id: string) => (id === 'new-page' ? windowClient : null)
+      get: async (id: string) => (id === 'new-page' ? windowClient : null),
+      matchAll: async () => [openPage]
     },
+    registration: { showNotification },
     skipWaiting: () => {}
   };
   const manifest = { manifestVersion: 5, shellRoutes: ['/kaspar', '/offline'], publicAssets: options.publicAssets ?? [] };
@@ -91,7 +96,13 @@ function loadWorker(fetchImpl: (input: string) => Promise<Response>, options: Wo
     return done! as Promise<unknown>;
   }
 
-  return { navigate, install, shell, staticCache, fetchMock, windowClient };
+  function push(data: unknown) {
+    let done: Promise<unknown> | null = null;
+    listeners.push({ data: { json: () => data }, waitUntil: (promise: Promise<unknown>) => { done = promise; } });
+    return done! as Promise<unknown>;
+  }
+
+  return { navigate, install, push, shell, staticCache, fetchMock, windowClient, openPage, showNotification };
 }
 
 describe('service worker navigation caching (OFF-03, OFF-08)', () => {
@@ -313,5 +324,14 @@ describe('service worker install fetching (OFF-10)', () => {
     expect((await worker.shell()).entries.has('/__offline-cache-complete__')).toBe(false);
     // Lanes stop taking new work once a task has failed.
     expect(worker.fetchMock.mock.calls.length).toBeLessThan(CHUNKS.length + 2);
+  });
+});
+
+describe('service worker notifications', () => {
+  it('shows the notice and tells open pages, so the parent list refreshes', async () => {
+    const worker = loadWorker(async () => page('/', BUILD));
+    await worker.push({ title: 'Kaspar ostis poest', body: 'Ekraaniaeg', url: '/vanem?otsus=p-1', tag: 'ask-p-1' });
+    expect(worker.showNotification).toHaveBeenCalledWith('Kaspar ostis poest', expect.objectContaining({ tag: 'ask-p-1', data: { url: '/vanem?otsus=p-1' } }));
+    expect(worker.openPage.postMessage).toHaveBeenCalledWith({ type: PARENT_NOTICE_MESSAGE, url: '/vanem?otsus=p-1' });
   });
 });

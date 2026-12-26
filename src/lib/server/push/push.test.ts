@@ -116,7 +116,11 @@ describe('who a notification reaches', () => {
   });
 
   it('words the parent notice with the child and the chore', () => {
-    expect(noticeForChoreApproval('janne', 'Tolmuimeja')).toMatchObject({ body: 'Janne märkis tehtuks: Tolmuimeja', url: '/vanem' });
+    expect(noticeForChoreApproval('janne', 12, 'Tolmuimeja')).toEqual({
+      title: 'Janne ootab kinnitust ✅', body: 'Janne märkis tehtuks: Tolmuimeja', url: '/vanem?otsus=a-12', tag: 'ask-a-12'
+    });
+    // Two requests in a row must not replace each other on the phone.
+    expect(noticeForChoreApproval('janne', 13, 'Koer').tag).not.toBe(noticeForChoreApproval('janne', 12, 'Koer').tag);
   });
 });
 

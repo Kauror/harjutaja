@@ -123,7 +123,7 @@ function top<T>(items: Iterable<T>): Array<[T, number]> {
 // Stars the child earned: everything gained except the sibling's gifts. Later
 // corrections of an exercise's stars (reward_v2 revisions) are netted, spending
 // is not subtracted.
-const SPENDING_OR_GIFT = new Set(['store_purchase', 'sticker_purchase', 'sticker_gift', 'streak_freeze', 'point_gift']);
+const SPENDING_OR_GIFT = new Set(['store_purchase', 'store_refund', 'sticker_purchase', 'sticker_gift', 'streak_freeze', 'point_gift']);
 function earned(learner: Learner, from: string, to: string) {
   let stars = 0;
   let tasks = 0;

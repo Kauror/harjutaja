@@ -278,7 +278,7 @@ export function ParentUnitTestPreview({ unit, variant }: { unit: number; variant
   const slots = useMemo(() => new Map((data?.slots ?? []).map((slot) => [slot.key, slot])), [data]);
   return (
     <main className='parent-page ut-parent-page'>
-      <Link className='pv-home' href='/vanem/halda?tab=sisu'>← Vanema ala</Link>
+      <Link className='pv-home' href='/vanem/halda?tab=oppimine'>← Vanema ala</Link>
       {error ? <p className='parent-toast parent-toast-error' role='alert'>{error}</p> : null}
       {data ? (
         <>

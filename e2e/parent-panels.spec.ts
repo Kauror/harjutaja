@@ -24,6 +24,7 @@ const ON_OPEN = [
   '/api/parent/monthly-prize',
   // The Henrik and Eneli Punktid buttons show how many games wait for each (19.12).
   '/api/parent/punktid/waiting',
+  '/api/parent/purchases',
   '/api/parent/task-reviews',
   // A failed automatic EduPage timetable check is shown on Today (5.12).
   '/api/parent/timetable-sync',
@@ -87,6 +88,34 @@ test('opening the parent area loads only the visible panels', async ({ page }) =
   await page.getByRole('button', { name: 'Pood', exact: true }).click();
   await shopLoaded;
   await expect(page.getByRole('region', { name: 'Poe esemed' })).toBeVisible();
+
+  // The children's purchases are a closed row (KO 26.12).
+  const purchases = page.getByRole('region', { name: 'Ostud' });
+  await expect(purchases.locator('.stock-list')).toBeHidden();
+  await purchases.locator('summary').click();
+  await expect(purchases.locator('.stock-list')).toBeVisible();
+});
+
+// The parent area's sections look like Täna: a long section shows its topics
+// as closed rows, and what is typed in one survives closing it (26.12).
+test('a prize topic opens on tap and keeps a half-typed number', async ({ page }) => {
+  await authenticateFamily(page);
+  await navigateStable(page, '/vanem/seaded');
+  const password = page.getByLabel('Sisesta parool');
+  await password.click();
+  await password.pressSequentially('e2e-parent-password');
+  await page.getByRole('button', { name: 'Sisene' }).click();
+  await page.getByRole('button', { name: /^Tähed ja auhinnad/ }).click();
+  const topic = page.locator('.pv-fold > summary', { hasText: 'Kuu võistlus' });
+  const prize = page.getByLabel('Auhind võitjale (tähti)');
+  await expect(topic).toContainText('Võitjale');
+  await expect(prize).toBeHidden();
+  await topic.click();
+  await prize.fill('17');
+  await topic.click();
+  await expect(prize).toBeHidden();
+  await topic.click();
+  await expect(prize).toHaveValue('17');
 });
 
 // KO 25.12: the lists start the day empty and grow as the child does things.

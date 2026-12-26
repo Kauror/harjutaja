@@ -53,12 +53,15 @@ export async function sendPush(audience: PushAudience, message: PushMessage): Pr
   if (targets.length === 0) return result;
   const keys = vapidKeys();
   const payload = JSON.stringify(message);
+  // A child is waiting for the parent's answer: 'high' reaches a sleeping
+  // phone at once, 'normal' may wait until it is next picked up.
+  const urgency = audience === 'parent' ? 'high' : 'normal';
   await Promise.all(targets.map(async (target) => {
     try {
       await sendNotification(
         { endpoint: target.endpoint, keys: target.keys },
         payload,
-        { vapidDetails: { subject: vapidSubject(), publicKey: keys.publicKey, privateKey: keys.privateKey }, TTL: 60 * 60 * 4, urgency: 'normal', timeout: 15_000 }
+        { vapidDetails: { subject: vapidSubject(), publicKey: keys.publicKey, privateKey: keys.privateKey }, TTL: 60 * 60 * 4, urgency, timeout: 15_000 }
       );
       result.sent += 1;
     } catch (error) {

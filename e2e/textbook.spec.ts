@@ -32,8 +32,8 @@ function actionId() {
 }
 
 async function signInAsParent(page: Page) {
-  // Halda → Õppesisu holds the textbook panel.
-  await navigateStable(page, '/vanem/halda?tab=sisu');
+  // Halda → Õppimine holds the textbook panel.
+  await navigateStable(page, '/vanem/halda?tab=oppimine');
   const password = page.getByLabel('Sisesta parool');
   if (await password.count() > 0) {
     await password.click();
@@ -481,6 +481,9 @@ test('parent panel: preview-only demo, questions with answers, preview reset', a
   await expect(demo.getByRole('button', { name: 'Avalda' })).toHaveCount(0);
   await expect(demo.getByRole('link', { name: 'Ava eelvaade' })).toHaveAttribute('href', previewCourse);
   const demoUnit = demo.locator(`.tb-admin-unit[data-unit-id="${WATER}"]`);
+  // A chapter is one row; the rest of it opens on tap.
+  await expect(demoUnit.getByRole('button', { name: 'Vaata küsimusi' })).toHaveCount(0);
+  await demoUnit.getByRole('button', { name: /Vesi ja selle olekud/ }).click();
   await demoUnit.getByRole('button', { name: 'Vaata küsimusi' }).click();
   await expect(demoUnit.locator('.tb-admin-questions > li').first()).toContainText('Õige vastus:');
 

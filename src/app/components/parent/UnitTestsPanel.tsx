@@ -18,7 +18,7 @@ const dataFrom = (body: unknown): Data => {
 
 const MAX_FILE_BYTES = 512 * 1024;
 
-// Halda → Õppesisu → Inglise keele lisatestid: import the workbook tests
+// Halda → Õppimine → Inglise keele lisatestid: import the workbook tests
 // (one JSON file per unit and variant), switch a variant off, preview it with
 // its answers, and see the latest graded tests.
 export function UnitTestsPanel() {

@@ -44,6 +44,9 @@ test('the switch turns the whole app dark, the device remembers it, and paper st
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-white').trim())).toMatch(/^#fff/);
   await page.emulateMedia({ media: null });
 
+  // Back on the home page: yesterday's recap may open over a child's page
+  // (parent-peek.spec.ts, on the same server, gives both children a star).
+  await navigateStable(page, '/');
   await light.click();
   await expect(html).not.toHaveAttribute('data-theme');
   await page.reload();

@@ -6,6 +6,7 @@ import { formatStars } from '@/lib/formatStars';
 import type { TeamGoalSettings, TeamGoalView } from '@/lib/teamGoal';
 import { teamGoalStatus } from '@/app/components/TeamGoalCard';
 import { failureMessage, jsonInit } from './parentApi';
+import { ParentFold, ParentHelp, ParentSwitch } from './ParentParts';
 import { useParentApi, useParentResource, useParentSaving } from './useParentApi';
 
 type TeamGoalPayload = { settings: TeamGoalSettings; week: TeamGoalView };
@@ -48,17 +49,17 @@ export function TeamGoalSettingsCard() {
 
   const week = data?.week;
   return (
-    <section className='parent-card'>
-      <h3>🤝 Ühine eesmärk</h3>
-      <p>Iga nädal (E–P) on lastel üks eesmärk, mille nad täidavad koos: kokku nii mitu harjutust, ja kumbki vähemalt miinimumi. Kui see täitub, saavad mõlemad tähed kohe. Harjutusi loetakse samamoodi nagu päeva karika puhul. Koolivaheaja nädalal võib auhind olla topelt.</p>
+    <ParentFold title='🤝 Ühine eesmärk' summary={week ? (week.enabled ? `Sel nädalal ${week.total}/${week.target} harjutust` : 'Välja lülitatud') : undefined}>
+      <p className='pv-hint'>Nädala eesmärk, mille Kaspar ja Janne täidavad koos.</p>
+      <ParentHelp>Nädal kestab esmaspäevast pühapäevani. Lapsed teevad kokku nii mitu harjutust, ja kumbki vähemalt miinimumi. Kui eesmärk täitub, saavad mõlemad tähed kohe. Harjutusi loetakse samamoodi nagu päeva karika puhul. Koolivaheaja nädalal võib auhind olla topelt.</ParentHelp>
       {form && (
         <form className='parent-form parent-task-form' onSubmit={save}>
           <fieldset className='parent-form-fieldset' disabled={saving}>
-            <label className='parent-checkbox'><input type='checkbox' checked={form.enabled} onChange={(event) => edit({ enabled: event.target.checked })} /> Sisse lülitatud</label>
+            <ParentSwitch label='Sisse lülitatud' checked={form.enabled} onChange={(enabled) => edit({ enabled })} />
             <label><span>Koos harjutusi nädalas</span><input type='number' min={2} max={500} value={form.target} onChange={(event) => edit({ target: Number(event.target.value) })} /></label>
             <label><span>Kumbki vähemalt</span><input type='number' min={0} max={250} value={form.minEach} onChange={(event) => edit({ minEach: Number(event.target.value) })} /></label>
             <label><span>Tähti kummalegi</span><input type='number' step='0.5' min={0} max={100} value={form.rewardStars} onChange={(event) => edit({ rewardStars: Number(event.target.value) })} /></label>
-            <label className='parent-checkbox'><input type='checkbox' checked={form.holidayDouble} onChange={(event) => edit({ holidayDouble: event.target.checked })} /> Koolivaheajal topelt</label>
+            <ParentSwitch label='Koolivaheajal topelt' checked={form.holidayDouble} onChange={(holidayDouble) => edit({ holidayDouble })} />
             <button type='submit'>Salvesta eesmärk</button>
           </fieldset>
         </form>
@@ -70,6 +71,6 @@ export function TeamGoalSettingsCard() {
           <span>{teamGoalStatus(week)}{week.reached ? '' : ` · auhind +${formatStars(week.rewardStars)} ⭐`}</span>
         </div>
       )}
-    </section>
+    </ParentFold>
   );
 }

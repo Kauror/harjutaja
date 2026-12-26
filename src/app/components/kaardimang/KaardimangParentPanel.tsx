@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { KAARDIMANG_CHILD_ENABLED, KAARDIMANG_PAGES, type ParentKaardimangResponse } from '@/lib/kaardimang/api';
 import KaardimangCompetitionPanel from './KaardimangCompetitionPanel';
+import { ParentFold } from '@/app/components/parent/ParentParts';
 import { parentKaardimangClient } from './kaardimangClient';
 
 // The parent's Kaardimäng section: the family competition (levels, playing as
@@ -36,8 +37,7 @@ export default function KaardimangParentPanel() {
       {data ? (
         <>
           <p>
-            <strong>{data.countries} riiki</strong> kõigist maailmajagudest (ÜRO 193 liiget ja Vatikan). Nimed ja pealinnad: EKI „Maailma maade nimed“, seis {data.ekiAsOf}.
-            Tähti annab ainult võistluse lõpp: lastele esikolmikus, vanematele medal.
+            <strong>{data.countries} riiki</strong>. Tähti annab ainult võistluse lõpp: lastele esikolmikus, vanematele medal.
           </p>
           {KAARDIMANG_CHILD_ENABLED ? null : <p><strong>Lastele veel nähtav ei ole</strong> – mängi seda siin eelvaates.</p>}
           {data.children.map((child) => (
@@ -46,13 +46,13 @@ export default function KaardimangParentPanel() {
               {child.toReview.length ? ` Tasub üle vaadata: ${child.toReview.join(', ')}.` : ''}
             </p>
           ))}
-          <details>
-            <summary>Ainult avastamiseks ja pealinnaküsimusteta ({data.exploreOnly.length + data.noCapitalQuestion.length})</summary>
+          <ParentFold title='Riikide andmed' summary={`Ainult avastamiseks või pealinnaküsimuseta: ${data.exploreOnly.length + data.noCapitalQuestion.length}`}>
+            <p>ÜRO 193 liiget ja Vatikan. Nimed ja pealinnad: EKI „Maailma maade nimed“, seis {data.ekiAsOf}.</p>
             <p>Uuri-režiimis selgitatud, aga mitte hinnatud: {data.exploreOnly.join(', ')}.</p>
             <ul>
               {data.noCapitalQuestion.map((item) => <li key={item.nameEt}><strong>{item.nameEt}</strong>: {item.reasonEt}</li>)}
             </ul>
-          </details>
+          </ParentFold>
         </>
       ) : <p>Laadin...</p>}
       <div className='tb-actions'>

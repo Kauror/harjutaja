@@ -48,7 +48,7 @@ export default async function WordSheetPage({ params, searchParams }: { params: 
           <Link className='pv-home' href='/vanem'>← Vanema ala</Link>
           <h1>Kaspar, inglise keele sõnad paberil</h1>
           <p className='pv-hint'>Vali õppetükk. Oskamata on sõnad, mida Kaspar pole veel selgeks saanud või mis ootavad kordamist.</p>
-          {units.length === 0 ? <p>Õppetükke veel ei ole. Lisa sõnad: Vanem → Halda → Õppesisu.</p> : (
+          {units.length === 0 ? <p>Õppetükke veel ei ole. Lisa sõnad: Vanem → Halda → Õppimine.</p> : (
             <ul className='ws-units'>
               {units.map((item) => (
                 <li key={item.unitNumber}>

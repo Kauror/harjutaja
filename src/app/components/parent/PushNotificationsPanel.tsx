@@ -53,7 +53,7 @@ function sameKey(subscription: PushSubscription, publicKey: string) {
 export function audienceText(binding: Binding | null) {
   if (binding === 'kaspar') return 'Kaspar saab kell 17 meeldetuletuse, kui ta pole täna veel midagi harjutanud.';
   if (binding === 'janne') return 'Janne saab kell 17 meeldetuletuse, kui ta pole täna veel midagi harjutanud.';
-  if (binding === 'both') return 'Saad teate, kui laps märgib midagi, mis vajab sinu kinnitust (kodutööd, kontrolltööd).';
+  if (binding === 'both') return 'Saad teate, kui laps märgib midagi, mis vajab sinu kinnitust (tegevused, ostud poest, kontrolltööd).';
   return 'Seo see seade enne teavituste sisselülitamist.';
 }
 

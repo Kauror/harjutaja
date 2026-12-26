@@ -96,7 +96,7 @@ async function openPart(page: Page, part: string) {
 }
 
 async function signInAsParent(page: Page) {
-  await navigateStable(page, '/vanem/halda?tab=sisu');
+  await navigateStable(page, '/vanem/halda?tab=oppimine');
   const password = page.getByLabel('Sisesta parool');
   if (await password.count() > 0) {
     await password.click();
@@ -352,7 +352,7 @@ test('the parent preview plays without touching Kaspar and can be reset', async 
   const preview = await (await page.request.get('/api/parent/kaardimang/preview')).json() as OverviewResponse;
   expect(preview.practiced['europe-baltics'][0]).toBeGreaterThan(0);
 
-  await navigateStable(page, '/vanem/halda?tab=sisu');
+  await navigateStable(page, '/vanem/halda?tab=oppimine');
   await openParentSection(page);
   await page.getByRole('button', { name: 'Lähtesta eelvaade' }).click();
   await page.getByRole('button', { name: 'Jah, lähtesta' }).click();
@@ -367,11 +367,12 @@ test('a family competition: the parent opens it, a parent and Janne score, the h
   const before = await (await page.request.get('/api/parent/kaardimang/competition')).json() as { active: { id: number } | null };
   if (before.active) await page.request.post('/api/parent/kaardimang/competition', { data: { action: 'end', id: before.active.id }, headers: await parentCsrf(page) });
 
-  await navigateStable(page, '/vanem/halda?tab=sisu');
+  await navigateStable(page, '/vanem/halda?tab=oppimine');
   await openParentSection(page);
   await page.getByLabel('Nimi').fill('Eesti nädal');
   // The chosen map is clearly marked: a ✓ and a different colour from the others.
   const form = page.locator('.km-comp-form');
+  await form.locator('.pv-fold > summary', { hasText: 'Kaardid' }).click();
   const chosen = form.getByRole('button', { name: '✓ Eesti' });
   await expect(chosen).toHaveAttribute('aria-pressed', 'true');
   const background = (button: typeof chosen) => button.evaluate((element) => getComputedStyle(element).backgroundColor);
@@ -381,8 +382,8 @@ test('a family competition: the parent opens it, a parent and Janne score, the h
   await page.locator('.km-parent-comp').screenshot({ path: test.info().outputPath('23-parent-competition.png') });
 
   // A parent plays from the parent area: the round counts.
-  await page.locator(`a[href$="/vanem/kaardimang/${PLAYING_PARENT}"]`, { hasText: '▶ Mängi' }).first().click();
-  // The parent panel shows the same title, so wait for the parent's own page first.
+  await navigateStable(page, '/vanem');
+  await page.locator(`a[href$="/vanem/kaardimang/${PLAYING_PARENT}"]`).first().click();
   await page.waitForURL(`**/vanem/kaardimang/${PLAYING_PARENT}`, { timeout: 60_000 });
   await expect(page.getByRole('heading', { name: '🗺️ Kaardimäng' })).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('.km-comp-title')).toContainText('Eesti nädal');

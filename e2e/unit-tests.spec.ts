@@ -28,7 +28,7 @@ async function shot(page: Page, name: string) {
 }
 
 async function signInAsParent(page: Page) {
-  await navigateStable(page, '/vanem/halda?tab=harjutused');
+  await navigateStable(page, '/vanem/halda?tab=oppimine');
   const password = page.getByLabel('Sisesta parool');
   if (await password.count() > 0) {
     await password.click();
@@ -116,8 +116,7 @@ test('parent imports a unit test, Kaspar answers and hands it in, parent approve
   sqlite.prepare('INSERT INTO english_vocab_progress (learner, unitId, studyCompletedAt, testPassedAt, manualUnlock, updatedAt) VALUES (?, ?, ?, ?, 1, ?)').run('kaspar', unitId, now, now, now);
   sqlite.close();
 
-  // The parent imports the test in Halda → Õppesisu.
-  await page.getByRole('button', { name: 'Õppesisu', exact: true }).click();
+  // The parent imports the test in Halda → Õppimine.
   await page.getByRole('button', { name: /Inglise keele kontrolltööd/ }).click();
   await page.locator('input[type="file"][accept*=".json"]').setInputFiles({ name: `unit${unitNumber}-A.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data), 'utf8') });
   await expect(page.locator('.ut-report')).toContainText(`Unit ${unitNumber}A`);

@@ -14,7 +14,7 @@ const PENDING_KEY = 'harjutaja-km-pending-kaspar';
 type HistoryItem = { id: number; clientAttemptId: string | null; earnedStars: number; rewardSettlementStatus: string; score: number; questionCount: number };
 
 async function parentLogin(page: Page) {
-  await navigateStable(page, '/vanem/halda?tab=harjutused');
+  await navigateStable(page, '/vanem/halda?tab=oppimine');
   const password = page.getByLabel('Sisesta parool');
   if (await password.count() > 0) {
     await password.click();

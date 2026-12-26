@@ -44,6 +44,7 @@ type Purchase = {
   priceSnapshot: number;
   purchasedAt: string;
   balanceAfterPurchase: number;
+  approvalStatus?: 'pending' | 'approved' | 'rejected' | null;
 };
 
 type StreakFreezeState = {
@@ -80,7 +81,7 @@ export default function ChildStorePage({ learner }: { learner: Learner }) {
   // an error: if the first request did go through, the server returns that
   // purchase instead of buying a second time.
   const [purchaseId, setPurchaseId] = useState('');
-  const [success, setSuccess] = useState<{ title: string; price: number; balanceAfter: number } | null>(null);
+  const [success, setSuccess] = useState<{ title: string; price: number; balanceAfter: number; waits?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const recipient: Learner = CHILD_PROFILES[learner].sibling;
   const [giftAmount, setGiftAmount] = useState('1');
@@ -137,7 +138,7 @@ export default function ChildStorePage({ learner }: { learner: Learner }) {
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.message || 'Ostu ei saanud teha.');
-      setSuccess({ title: body.title, price: body.price, balanceAfter: body.balanceAfter });
+      setSuccess({ title: body.title, price: body.price, balanceAfter: body.balanceAfter, waits: true });
       setConfirmItem(null);
       load();
     } catch (err) {
@@ -303,7 +304,7 @@ export default function ChildStorePage({ learner }: { learner: Learner }) {
 
         {/* The latest purchase on one line; the rest is in the child's history. */}
         <Link className='store-recent' href={`/history?child=${learner}`}>
-          <span>{latestPurchase ? <>Hiljuti ostetud · {latestPurchase.titleSnapshot} · −{latestPurchase.priceSnapshot} ⭐</> : 'Oste veel ei ole'}</span>
+          <span>{latestPurchase ? <>{latestPurchase.approvalStatus === 'pending' ? 'Ootab vanema kinnitust' : latestPurchase.approvalStatus === 'rejected' ? 'Vanem lükkas tagasi' : 'Hiljuti ostetud'} · {latestPurchase.titleSnapshot} · {latestPurchase.approvalStatus === 'rejected' ? 'tähed tagasi' : <>−{latestPurchase.priceSnapshot} ⭐</>}</> : 'Oste veel ei ole'}</span>
           <span aria-hidden>›</span>
         </Link>
       </section>
@@ -326,6 +327,7 @@ export default function ChildStorePage({ learner }: { learner: Learner }) {
         <Modal titleId='purchase-success-title' onClose={() => setSuccess(null)}>
           <h2 id='purchase-success-title'>Ost tehtud!</h2>
           <p>Ostsid: {success.title}</p>
+          {success.waits && <span>Nüüd ootab ost vanema kinnitust.</span>}
           <span>Kulutasid: {success.price} ⭐</span>
           <strong>Alles: {formatStars(success.balanceAfter)} ⭐</strong>
           <button type='button' autoFocus onClick={() => setSuccess(null)}>Selge</button>

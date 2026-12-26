@@ -11,10 +11,16 @@ import { expect, test as base } from '@playwright/test';
 // Both spellings are the same cancelled fetch.
 const WEBKIT_CANCELLED_FETCH = /^(?:Fetch API cannot load http:\/)?\/localhost:\d+\/\S* due to access control checks\./;
 
+// The dev server's hot-reload client is a chunk of its own, loaded late; a
+// navigation that cancels its download surfaces as a ChunkLoadError. That
+// chunk exists only under `next dev`, and the suite blocks its socket anyway
+// (below). Any other chunk that fails to load is still an error.
+const WEBKIT_CANCELLED_HMR_CLIENT = /ChunkLoadError: Failed to load chunk \/_next\/static\/chunks\/\S*hmr-client\S*\.js from module \[turbopack\]\/browser\/dev\/hmr-client\//;
+
 export function isWebKitNavigationNoise(message: string, browserName: string) {
   if (browserName !== 'webkit') return false;
   if (message.trim().length === 0) return true;
-  return WEBKIT_CANCELLED_FETCH.test(message.trim());
+  return WEBKIT_CANCELLED_FETCH.test(message.trim()) || WEBKIT_CANCELLED_HMR_CLIENT.test(message);
 }
 
 // The suite runs against `next dev`, which compiles each route the first time

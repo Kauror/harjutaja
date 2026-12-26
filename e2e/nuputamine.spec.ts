@@ -15,9 +15,9 @@ async function activeIds(page: Page, learner: string): Promise<string[]> {
 }
 
 // Nuputamine is a game, not an exercise (KO 19.12): its switches and the
-// try-it links live under Seaded → Mängud lastele.
+// try-it links live under Halda → Õppimine → Punktid ja Nuputamine.
 async function parentLogin(page: Page) {
-  await navigateStable(page, '/vanem/seaded');
+  await navigateStable(page, '/vanem/halda?tab=oppimine');
   const password = page.getByLabel('Sisesta parool');
   if (await password.count() > 0) {
     await password.click();
@@ -25,7 +25,7 @@ async function parentLogin(page: Page) {
     await page.getByRole('button', { name: 'Sisene' }).click();
   }
   // A tap before the page has hydrated does nothing, so tap until it opens.
-  const section = page.getByRole('button', { name: /^Mängud lastele/ });
+  const section = page.getByRole('button', { name: /^Punktid ja Nuputamine/ });
   await expect(async () => {
     if (await section.getAttribute('aria-expanded') !== 'true') await section.click();
     await expect(section).toHaveAttribute('aria-expanded', 'true', { timeout: 2_000 });
@@ -50,7 +50,7 @@ for (const learner of ['janne', 'kaspar'] as const) {
       await expect(page.getByRole('heading', { name: 'Harjutus ei ole praegu saadaval' })).toBeVisible();
     }
 
-    // The parent turns it on under Seaded → Mängud lastele; it is no longer
+    // The parent turns it on under Halda → Õppimine → Punktid ja Nuputamine; it is no longer
     // in the exercise library.
     await parentLogin(page);
     const toggle = page.getByRole('switch', { name: new RegExp(`^Näita ${learner === 'kaspar' ? 'Kasparile' : 'Jannele'}`) });

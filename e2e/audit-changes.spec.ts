@@ -11,7 +11,7 @@ const SCIENCE_TITLE = 'Loodusõpetus';
 // The parent session outlives a navigation, so this has to cope with arriving
 // already logged in — the second visit in a test never shows the form.
 async function openParentLibrary(page: Page) {
-  await navigateStable(page, '/vanem/halda?tab=harjutused');
+  await navigateStable(page, '/vanem/halda?tab=oppimine');
   const password = page.getByLabel('Sisesta parool');
   if (await password.count() > 0) {
     await password.click();
@@ -21,7 +21,7 @@ async function openParentLibrary(page: Page) {
     await libraryLoaded;
   }
 
-  await expect(page.getByRole('button', { name: 'Harjutused', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Õppimine', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.learning-compact-row').first()).toBeVisible();
 }
 

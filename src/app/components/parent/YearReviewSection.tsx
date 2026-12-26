@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ParentSwitch } from '@/app/components/parent/ParentParts';
 import { ParentAccordionSection } from './ParentAccordionSection';
 import { CHILD_PROFILES } from '@/lib/profiles';
 import { LEARNERS } from '@/lib/shared/types';
@@ -48,13 +49,7 @@ export function YearReviewSection({ open, onToggle }: { open: boolean; onToggle:
     <ParentAccordionSection title={`🎁 Minu aasta ${data.year}`} summary={LEARNERS.map((learner) => shortState(CHILD_PROFILES[learner].name, data.children[learner])).join(' · ')} open={open} onToggle={onToggle}>
       <p className='pv-hint'>Lapse aasta kokkuvõte lehitsetava loona. Kaart jääb lapse lehele {YEAR_REVIEW_DAYS} päevaks alates esimesest vaatamisest.</p>
       {LEARNERS.map((learner) => (
-        <label key={learner} className='pk-kids-switch'>
-          <input type='checkbox' role='switch' checked={data.children[learner].on} disabled={saving} onChange={(event) => void toggle(learner, event.target.checked)} />
-          <span>
-            <strong>Näita {CHILD_PROFILES[learner].allative}</strong>
-            <small>{stateText(data.children[learner])}</small>
-          </span>
-        </label>
+        <ParentSwitch key={learner} label={`Näita ${CHILD_PROFILES[learner].allative}`} note={stateText(data.children[learner])} checked={data.children[learner].on} disabled={saving} onChange={(on) => void toggle(learner, on)} />
       ))}
       <div className='pv-btns'>
         {LEARNERS.map((learner) => (
